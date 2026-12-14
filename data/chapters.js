@@ -14,6 +14,8 @@ window.SITE = {
       grade: '數學甲（選修）',
       path: 'calculus/',
       chapters: [
+        { no: '第六章', title: '導數與微分法', path: 'calculus/ch6/', ready: true,
+          desc: '代數函數的導數、三角反三角指數與對數函數的導數、隱函數微分、導數的近似值、反函數的導數、高階導數、不定型與羅必達法則；含 84 題隨堂評量', cover: 'calculus/ch6/assets/cover.jpg' },
         { no: '第七章', title: '導數的應用與函數圖形', path: 'calculus/ch7/', ready: true,
           desc: '三大定理、判斷函數行為、描繪函數圖形、導函數的圖形、參數式極座標與向量；含 60 題隨堂評量', cover: 'calculus/ch7/assets/cover.jpg' }
       ]

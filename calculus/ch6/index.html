@@ -1,0 +1,1145 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>導數與微分法｜微積分第六章</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06142b; --panel:#0b2147; --panel2:#0f2c5c; --line:rgba(120,190,255,.18);
+  --ink:#e8f1ff; --mute:#9fb6d9; --cyan:#36e0ff; --yellow:#ffd84d; --pink:#ff7aa8;
+  --orange:#ff9f43; --green:#3ee08f; --red:#ff5a5a; --radius:16px;
+  --tools-w:250px; --rail-w:60px; --side:var(--tools-w);
+}
+body.tools-min{--side:var(--rail-w)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background-color:var(--bg);
+  background-image:
+    linear-gradient(rgba(80,150,255,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(80,150,255,.07) 1px,transparent 1px);
+  background-size:32px 32px;
+  font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; line-height:1.6;
+  padding-left:var(--side); transition:padding-left .2s;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit}
+
+/* ---------- Hero & nav ---------- */
+.hero{position:relative;min-height:340px;display:flex;align-items:flex-end;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;background:url(assets/slides/slide01.jpg) 0% 45%/max(200%,1100px) auto no-repeat;opacity:.45;-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 75%);mask-image:linear-gradient(180deg,#000 45%,transparent 75%)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,43,.1),rgba(6,20,43,.95))}
+.hero-in{position:relative;z-index:1;padding:40px 24px 28px;max-width:1200px;width:100%;margin:0 auto}
+.kicker{color:var(--cyan);font-weight:700;letter-spacing:.12em;font-size:14px}
+.hero h1{margin:6px 0 4px;font-size:clamp(32px,5vw,56px);font-weight:900;letter-spacing:.04em;text-shadow:0 0 24px rgba(54,224,255,.35)}
+.hero p{margin:0;color:var(--mute);font-size:17px}
+nav.top{position:sticky;top:0;z-index:50;background:rgba(6,20,43,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .in{max-width:1200px;margin:0 auto;padding:10px 24px;display:flex;gap:8px;flex-wrap:wrap}
+nav.top a{color:var(--ink);text-decoration:none;padding:6px 14px;border-radius:999px;border:1px solid var(--line);font-size:15px;background:var(--panel)}
+nav.top a:hover,nav.top a.on{border-color:var(--cyan);color:var(--cyan)}
+nav.top a b{color:var(--yellow);margin-right:6px}
+@media(max-width:700px){nav.top .in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 16px}nav.top .in::-webkit-scrollbar{display:none}nav.top a{white-space:nowrap}main{padding:8px 16px 80px}}
+
+main{max-width:1200px;margin:0 auto;padding:8px 24px 80px}
+
+/* ---------- Units ---------- */
+.unit{scroll-margin-top:64px;padding:36px 0 12px;border-bottom:1px dashed var(--line)}
+.unit-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px}
+.tag{flex:none;font-weight:900;font-size:22px;color:#06142b;background:var(--yellow);border-radius:12px;padding:6px 12px;box-shadow:0 0 18px rgba(255,216,77,.35)}
+.unit-head h2{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.25}
+.unit-head ul{margin:6px 0 0;padding-left:20px;color:var(--mute)}
+.unit-head li{margin:2px 0}
+.grid-a{display:grid;grid-template-columns:3fr 1fr;gap:18px;align-items:start}
+.grid-b{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:18px;align-items:start}
+@media(max-width:900px){.grid-a,.grid-b{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.card h3{margin:0 0 10px;font-size:16px;color:var(--cyan);display:flex;align-items:center;gap:8px;letter-spacing:.05em}
+.card h3 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--cyan);color:#06142b;font-size:13px;font-weight:900}
+
+/* ---------- Carousel ---------- */
+.carousel{outline:none}
+.car-stage{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;touch-action:pan-y}
+.car-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .45s;user-select:none;-webkit-user-drag:none}
+.car-stage img.on{opacity:1}
+.car-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:none;border-radius:10px;background:rgba(6,20,43,.6);font-size:34px;line-height:1;opacity:.75}
+.car-btn:hover{opacity:1;background:rgba(54,224,255,.35)}
+.car-btn.prev{left:8px}.car-btn.next{right:8px}
+.car-fs{position:absolute;top:8px;right:8px;border:none;border-radius:8px;background:rgba(6,20,43,.6);padding:4px 10px;font-size:18px}
+.car-stage:fullscreen{border-radius:0}
+.car-bar{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.dots{display:flex;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;border:none;background:rgba(159,182,217,.35);padding:0}
+.dot.on{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.count{color:var(--mute);font-size:14px}
+
+/* ---------- Infographic crop ---------- */
+.info-crop{width:100%;border-radius:12px;background-repeat:no-repeat;cursor:zoom-in;border:1px solid var(--line);background-color:#f6f3ec;transition:transform .2s}
+.info-crop:hover{transform:scale(1.02)}
+.cap{color:var(--mute);font-size:13px;margin-top:6px;text-align:center}
+
+/* ---------- Interactive ---------- */
+.viz svg{width:100%;height:auto;display:block;background:rgba(3,12,28,.55);border-radius:12px;border:1px solid var(--line);touch-action:none}
+.viz .lbl{fill:var(--ink);font-size:15px;font-weight:700;paint-order:stroke;stroke:#06142b;stroke-width:4px}
+.viz .sm{font-size:13px;font-weight:500}
+sup.ex{font-size:.72em;line-height:0;position:relative;top:-.05em;margin-left:.04em;font-weight:inherit}
+.handle{cursor:grab;fill:#fff;stroke:var(--cyan);stroke-width:3}
+.handle:hover{fill:var(--cyan)}
+.readout{margin-top:10px;background:rgba(3,12,28,.55);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:16px}
+.readout .big{font-size:20px;font-weight:700}
+.y{color:var(--yellow)}.c{color:var(--cyan)}.p{color:var(--pink)}.o{color:var(--orange)}.g{color:var(--green)}.r{color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.seg button,.btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 14px;font-size:14px}
+.seg button.on,.btn.pri{background:var(--cyan);color:#06142b;border-color:var(--cyan);font-weight:700}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:10px;font-size:15px}
+.ctrl input[type=range]{accent-color:var(--cyan);width:150px;vertical-align:middle}
+.hint{color:var(--mute);font-size:13px;margin:6px 0 0}
+
+/* ---------- Quiz ---------- */
+.q{padding:10px 0;border-bottom:1px dashed var(--line)}
+.qt{margin:0 0 8px;font-size:16px}
+.qt b{color:var(--yellow);margin-right:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opt{text-align:left;border:1px solid var(--line);background:rgba(3,12,28,.5);border-radius:10px;padding:7px 10px;font-size:15px;display:flex;gap:8px;align-items:center}
+.opt span{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:6px;background:var(--panel2);font-size:12px;font-weight:700}
+.opt:hover{border-color:var(--cyan)}
+.answered .opt{cursor:default}
+.opt.right{border-color:var(--green);background:rgba(62,224,143,.18)}
+.opt.wrong{border-color:var(--red);background:rgba(255,90,90,.18)}
+.exp{margin:6px 0 0;font-size:14px;display:none}
+.exp.ok{display:block;color:var(--green)}.exp.no{display:block;color:#ffb3b3}
+.q-foot{display:flex;justify-content:space-between;align-items:center;padding-top:10px}
+.score{font-weight:700;color:var(--yellow)}
+
+/* ---------- YouTube ---------- */
+.yt-player{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.yt-player iframe{width:100%;height:100%;border:0;display:block}
+.yt-bar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.yt-bar a{color:var(--cyan);font-size:14px}
+
+/* ---------- Review ---------- */
+.review-grid{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.review-grid{grid-template-columns:1fr}}
+.full-info{width:100%;border-radius:12px;cursor:zoom-in;display:block}
+video{width:100%;border-radius:12px;background:#000;display:block}
+
+/* ---------- Lightbox / big overlay ---------- */
+.overlay{position:fixed;inset:0;z-index:2000;background:rgba(2,8,20,.88);display:none;place-items:center;padding:20px}
+.overlay.on{display:grid}
+.overlay img{max-width:96vw;max-height:94vh;border-radius:10px}
+#bigShow .bignum{font-size:min(38vw,60vh);font-weight:900;line-height:1;color:var(--yellow);text-shadow:0 0 60px rgba(255,216,77,.5);font-variant-numeric:tabular-nums}
+#bigShow .bigsub{text-align:center;color:var(--mute);font-size:22px;margin-top:10px}
+#bigShow.alarm .bignum{color:var(--red);animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* ---------- Tools panel ---------- */
+/* 左側直式工具列：固定在左邊、整個高度；頁面內容用 body 的 padding-left 讓位，所以不會被遮住。
+   收合時變成 60px 寬的圖示列（body.tools-min）。 */
+.tools{position:fixed;left:0;top:0;bottom:0;width:var(--side);z-index:1000;background:rgba(11,33,71,.98);border-right:1px solid rgba(54,224,255,.45);box-shadow:4px 0 24px rgba(0,0,0,.35);display:flex;flex-direction:column;transition:width .2s}
+.tools-head{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:12px;background:linear-gradient(180deg,#123a78,#0e2d5f);user-select:none;font-weight:700;white-space:nowrap}
+.tools-head button{border:none;background:rgba(255,255,255,.14);border-radius:8px;width:34px;height:30px;font-size:16px;flex:none}
+.tools-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 14px 16px}
+.tool-tabs{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:12px}
+.tool-tabs button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px;font-size:15px;display:flex;align-items:center;gap:8px;text-align:left;white-space:nowrap}
+.tool-tabs i{font-style:normal;font-size:20px;line-height:1}
+.tool-tabs button.on{background:var(--cyan);color:#06142b;font-weight:700;border-color:var(--cyan)}
+.tools.min .tools-head{justify-content:center;padding:12px 0}
+.tools.min .tools-head .lbl,.tools.min .tool-tabs span,.tools.min .tool-pane{display:none!important}
+.tools.min .tools-body{padding:10px 8px}
+.tools.min .tool-tabs button{justify-content:center;padding:10px 0}
+.tool-pane{display:none}.tool-pane.on{display:block}
+.trow{display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.trow input[type=number]{width:70px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:#06142b;color:var(--ink)}
+.tbtn{flex:1;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:7px 4px;font-size:14px}
+.tbtn.on{border-color:var(--cyan);color:var(--cyan)}
+.tbig{width:100%;border:none;border-radius:12px;padding:10px;font-size:17px;font-weight:900;background:linear-gradient(90deg,var(--yellow),#ffb84d);color:#06142b;margin:6px 0}
+.tbig.stop{background:linear-gradient(90deg,var(--pink),var(--red));color:#fff}
+.lot-num{text-align:center;font-size:72px;font-weight:900;color:var(--yellow);line-height:1.1;font-variant-numeric:tabular-nums;min-height:80px}
+.lot-hist{display:flex;flex-wrap:wrap;gap:4px;min-height:24px;font-size:13px}
+.lot-hist span{background:var(--panel2);border-radius:6px;padding:1px 7px}
+.lot-info{font-size:13px;color:var(--mute)}
+.chk{font-size:14px;display:flex;gap:6px;align-items:center}
+.timer-disp{text-align:center;font-size:64px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--cyan);line-height:1.15}
+.timer-disp.alarm{color:var(--red);animation:blink .5s steps(2) infinite}
+.swatches{display:flex;gap:8px;margin:8px 0}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;padding:0}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--cyan)}
+#ink{position:fixed;inset:0;z-index:900;pointer-events:none}
+#ink.active{pointer-events:auto;cursor:crosshair}
+body.inking .tools{box-shadow:inset 0 0 0 3px var(--pink),4px 0 24px rgba(0,0,0,.35)}
+@media(max-width:700px){:root{--tools-w:210px;--rail-w:52px}}
+.info-strip{margin-bottom:18px}
+.stack{display:grid;gap:18px;align-content:start}
+.info-strip .info-crop{max-width:1100px;margin:0 auto}
+/* ---------- Mind map ---------- */
+.mm-root{text-align:center;margin:0 auto 16px;max-width:420px;padding:12px 18px;border-radius:14px;background:linear-gradient(90deg,#36e0ff,#7aa8ff);color:#06142b;font-weight:900;font-size:22px;box-shadow:0 0 24px rgba(54,224,255,.35)}
+.mm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.mm-br{border:1px solid var(--line);border-top:4px solid var(--bc);border-radius:14px;background:rgba(3,12,28,.5);padding:10px 12px}
+.mm-br h4{margin:0 0 8px;color:var(--bc);font-size:17px}
+.mm-br details{margin:6px 0;border-left:2px solid var(--bc);padding-left:10px}
+.mm-br summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none}
+.mm-br summary::-webkit-details-marker{display:none}
+.mm-br summary::before{content:'▸ ';color:var(--bc)}
+.mm-br details[open]>summary::before{content:'▾ '}
+.mm-leaf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.mm-leaf span{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:14px}
+/* ---------- Flashcards ---------- */
+.fc-wrap{max-width:760px;margin:0 auto}
+.fc{perspective:1200px;cursor:pointer;height:280px;outline:none}
+.fc-in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:grid;place-items:center;padding:24px 28px;text-align:center;font-size:clamp(18px,2.6vw,26px);font-weight:700;line-height:1.5;overflow:auto}
+.fc-front{background:linear-gradient(160deg,#123a78,#0b2147);border:2px solid var(--cyan)}
+.fc-back{background:linear-gradient(160deg,#1b4d3a,#0b2a24);border:2px solid var(--green);transform:rotateY(180deg);font-weight:500}
+.fc-tag{position:absolute;top:10px;left:14px;font-size:13px;color:var(--mute);font-weight:500}
+.fc-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:12px}
+.fc-stat{color:var(--mute);font-size:14px;text-align:center;margin-top:8px}
+@media(max-width:700px){.fc{height:320px}}
+/* ---------- Chapter 6 extras ---------- */
+.top6{display:grid;grid-template-columns:minmax(260px,1fr) 2.3fr;gap:18px;margin-bottom:18px;align-items:start}
+.top6 .info-strip{margin-bottom:0}
+.grid-b>*,.top6>*{min-width:0}
+#v1tbl,#v7tbl,.viz .readout{overflow-x:auto}
+@media(max-width:900px){.top6{grid-template-columns:1fr}.top6 .info-strip{max-width:460px}}
+.mute{color:var(--mute)}
+.itab{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;text-align:center}
+.itab th,.itab td{border:1px solid var(--line);padding:5px 6px}
+.itab th{background:var(--panel2);color:var(--cyan);font-weight:700}
+.itab td:first-child{color:var(--yellow);font-weight:700}
+.itab td.g,.itab td.p,.itab td.c,.itab td.o{font-weight:900;font-size:17px}
+#v3tbl{overflow-x:auto}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="arrY" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffd84d"/></marker>
+  <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#36e0ff"/></marker>
+  <marker id="arrP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7aa8"/></marker>
+  <marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff9f43"/></marker>
+  <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3ee08f"/></marker>
+</defs></svg>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="kicker">高中微積分 · 第六章</div>
+    <h1>導數與微分法</h1>
+    <p>6.1 代數函數的導數 ｜ 6.2 三角、反三角、指數與對數函數的導數 ｜ 6.3 隱函數微分 ｜ 6.4 導數的近似值 ｜ 6.5 反函數的導數 ｜ 6.6 高階導數 ｜ 6.7 不定型與羅必達法則</p>
+  </div>
+</header>
+
+<nav class="top"><div class="in">
+  <a href="../" title="回到微積分目錄"><b>⌂</b>微積分</a>
+  <a href="#s1"><b>6.1</b>代數函數</a>
+  <a href="#s2"><b>6.2</b>超越函數</a>
+  <a href="#s3"><b>6.3</b>隱函數</a>
+  <a href="#s4"><b>6.4</b>近似值</a>
+  <a href="#s5"><b>6.5</b>反函數</a>
+  <a href="#s6"><b>6.6</b>高階導數</a>
+  <a href="#s7"><b>6.7</b>羅必達</a>
+  <a href="#review"><b>★</b>總複習</a>
+</div></nav>
+
+<main>
+
+<!-- ================= 6.1 ================= -->
+<section class="unit" id="s1">
+  <div class="unit-head"><span class="tag">6.1</span><div>
+    <h2>代數函數的導數（Derivatives of Algebraic Functions）</h2>
+    <ul><li>導數 = 割線斜率的極限 = 切線斜率：f′(a) = lim<sub>h→0</sub> [f(a + h) − f(a)]/h；可微 ⇒ 連續，但連續不一定可微（|x|）</li><li>冪次法則 (xⁿ)′ = nxⁿ⁻¹；積法則 (fg)′ = f′g + fg′；商法則 (f/g)′ = (f′g − fg′)/g²；連鎖律：外層微分 × 裡層微分</li></ul>
+  </div></div>
+  <div class="top6">
+    <div class="card info-strip"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s1" role="img" aria-label="資訊圖表：代數函數的導數"></div><div class="cap">點一下放大全圖</div></div>
+    <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="2,3,4,5"></div></div>
+  </div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：割線逼近切線</h3>
+      <div class="seg" id="v1fn"><button class="on" data-fx="sq">x²</button><button data-fx="cube">x³</button><button data-fx="sqrt">√x</button><button data-fx="inv">1/x</button><button data-fx="abs">|x|（尖角）</button><button data-fx="cbrt">∛x（垂直切線）</button></div>
+      <svg id="v1" viewBox="0 0 520 320"></svg>
+      <div class="ctrl">
+        <label>|h| = <b id="v1hv"></b> <input type="range" id="v1h" min="0" max="100" value="20"></label>
+        <span class="seg" id="v1sg" style="margin:0"><button class="on" data-sg="1">h &gt; 0（右邊）</button><button data-sg="-1">h &lt; 0（左邊）</button></span>
+        <button class="btn" id="v1play">▶ h → 0</button>
+      </div>
+      <div class="readout" id="v1out"></div>
+      <div id="v1tbl"></div>
+      <p class="hint">拖曳黃點 P 改變 a；滑桿讓 h 越來越小，粉紅點 Q 會沿曲線靠近 P，綠色割線轉成橘色切線。試試 |x| 在 a = 0：左右兩邊的斜率不一樣，所以不可微。</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s1"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6.2 ================= -->
+<section class="unit" id="s2">
+  <div class="unit-head"><span class="tag">6.2</span><div>
+    <h2>三角、反三角、指數與對數函數的導數</h2>
+    <ul><li>(sin x)′ = cos x、(tan x)′ = sec²x、(sec x)′ = sec x tan x；名字有「co」的 cos、cot、csc 導數都帶負號（x 用弧度）</li><li>(eˣ)′ = eˣ、(aˣ)′ = aˣ ln a、(ln x)′ = 1/x、(log₅ x)′ = 1/(x ln 5)；切線：切點 → 斜率 → 點斜式</li></ul>
+  </div></div>
+  <div class="top6">
+    <div class="card info-strip"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s2" role="img" aria-label="資訊圖表：超越函數的導數"></div><div class="cap">點一下放大全圖</div></div>
+    <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="6,7,8"></div></div>
+  </div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：一邊走一邊畫出導函數</h3>
+      <div class="seg" id="v2fn"><button class="on" data-fx="sin">sin x</button><button data-fx="cos">cos x</button><button data-fx="tan">tan x</button><button data-fx="exp">eˣ</button><button data-fx="ln">ln x</button><button data-fx="log5">log₅ x</button><button data-fx="atan">tan⁻¹x</button><button data-fx="asin">sin⁻¹x</button></div>
+      <svg id="v2" viewBox="0 0 520 400"></svg>
+      <div class="ctrl"><button class="btn pri" id="v2play">▶ 從左走到右</button><button class="btn" id="v2clr">↺ 清除軌跡</button><label class="chk"><input type="checkbox" id="v2show"> 顯示 f′ 的公式曲線（先猜再看！）</label></div>
+      <div class="readout" id="v2out"></div>
+      <p class="hint">上圖拖曳白點，橘色是切線；下圖把每個位置的切線斜率記成一個點，連起來就是導函數 f′。看看 cos x 的斜率圖，是不是 sin x 上下顛倒（帶負號）？</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s2"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6.3 ================= -->
+<section class="unit" id="s3">
+  <div class="unit-head"><span class="tag">6.3</span><div>
+    <h2>隱函數微分（Implicit Differentiation）</h2>
+    <ul><li>四步驟：① 兩邊對 x 微分 → ② dy/dx 的項移到左邊 → ③ 提出 dy/dx → ④ 解出 dy/dx</li><li>y 是 x 的函數：(y²)′ = 2y·y′、(xy)′ = y + x·y′、(eʸ)′ = eʸ·y′；代入前先確認點在曲線上</li></ul>
+  </div></div>
+  <div class="top6">
+    <div class="card info-strip"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s3" role="img" aria-label="資訊圖表：隱函數微分"></div><div class="cap">點一下放大全圖</div></div>
+    <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="9,10"></div></div>
+  </div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：解不出 y 也能求切線</h3>
+      <div class="seg" id="v3fn"><button class="on" data-fx="circ">x² + y² = 25</button><button data-fx="fol">x³ + y³ = 6xy</button><button data-fx="ell">x² + xy + y² = 7</button><button data-fx="exy">xy + eʸ = e</button><button data-fx="heart">愛心 (x² + y² − 1)³ = x²y³</button></div>
+      <svg id="v3" viewBox="0 0 520 320"></svg>
+      <div class="ctrl"><button class="btn" id="v3home">回到例題的點</button><label class="chk"><input type="checkbox" id="v3steps" checked> 顯示四步驟</label></div>
+      <div class="readout" id="v3out"></div>
+      <div class="readout" id="v3st"></div>
+      <p class="hint">白點會吸附在曲線上，拖著它沿曲線走。y′ 的公式同時含 x 與 y——這就是隱函數微分的特色。找找看哪裡出現水平切線、哪裡是垂直切線（分母為 0）。</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s3"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6.4 ================= -->
+<section class="unit" id="s4">
+  <div class="unit-head"><span class="tag">6.4</span><div>
+    <h2>導數的近似值（Approximating a Derivative）</h2>
+    <ul><li>沒有公式也能估導數：在圖形或數表上找兩點，算連線（割線）的斜率</li><li>對稱差商 f′(a) ≈ [f(a + h) − f(a − h)]/(2h) 通常最準；數表要挑最靠近 a、把 a 夾在中間的兩點</li></ul>
+  </div></div>
+  <div class="top6">
+    <div class="card info-strip"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s4" role="img" aria-label="資訊圖表：導數的近似值"></div><div class="cap">點一下放大全圖</div></div>
+    <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="11,12"></div></div>
+  </div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：三種差商比一比</h3>
+      <div class="seg" id="v4fn"><button class="on" data-fx="cube">x³，a = 2</button><button data-fx="sin">sin x，a = 1</button><button data-fx="exp">eˣ，a = 0</button><button data-fx="tab">數表（例 6.4-1）</button><button data-fx="tank">水塔排水（例 6.4-2）</button></div>
+      <svg id="v4" viewBox="0 0 520 320"></svg>
+      <div class="ctrl" id="v4cF">
+        <label>h = <b id="v4hv"></b> <input type="range" id="v4h" min="0.05" max="1.5" step="0.05" value="0.5"></label>
+        <label class="chk"><input type="checkbox" id="v4fw" checked> <span class="g">前差</span></label>
+        <label class="chk"><input type="checkbox" id="v4bw" checked> <span class="p">後差</span></label>
+        <label class="chk"><input type="checkbox" id="v4sy" checked> <span class="o">對稱差商</span></label>
+      </div>
+      <div class="ctrl" id="v4cT" hidden>
+        <label>估計 x = <b id="v4av"></b> 的導數 <input type="range" id="v4a" min="0" max="10" step="1" value="2"></label>
+      </div>
+      <div class="readout" id="v4out"></div>
+      <p class="hint">函數模式：白色虛線是真正的切線，三條彩色割線是三種估計；把 h 調小看誤差怎麼變。數表模式：只有幾個資料點，拖滑桿選要估計的位置。</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s4"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6.5 ================= -->
+<section class="unit" id="s5">
+  <div class="unit-head"><span class="tag">6.5</span><div>
+    <h2>反函數的導數（Derivatives of Inverse Functions）</h2>
+    <ul><li>f 與 f⁻¹ 的圖形對 y = x 對稱，(a, b) ↔ (b, a)，對應點的切線斜率互為倒數：(f⁻¹)′(b) = 1/f′(a)，其中 f(a) = b</li><li>五步驟：確認反函數存在 → 寫出 y = f(x) → x、y 互換 → 對 y 微分 → 取倒數；陷阱：要代 a，不是代 b</li></ul>
+  </div></div>
+  <div class="top6">
+    <div class="card info-strip"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s5" role="img" aria-label="資訊圖表：反函數的導數"></div><div class="cap">點一下放大全圖</div></div>
+    <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="13,14"></div></div>
+  </div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：鏡子裡的切線</h3>
+      <div class="seg" id="v5fn"><button class="on" data-fx="c1">x³ + x + 1</button><button data-fx="sl">2x + sin x</button><button data-fx="exp">eˣ ↔ ln x</button><button data-fx="sq">x²（x ≥ 0）↔ √x</button><button data-fx="cube">x³（f′(0) = 0）</button></div>
+      <svg id="v5" viewBox="0 0 520 320"></svg>
+      <div class="ctrl"><span id="v5pre"></span></div>
+      <div class="readout" id="v5out"></div>
+      <p class="hint">拖曳 f 上的黃點 P(a, b)，粉紅點 P′(b, a) 是它在 y = x 鏡子裡的影子。兩條切線也互為鏡像，斜率相乘永遠是 1。試試 x³ 在 a = 0：水平切線鏡射後變成垂直切線。</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s5"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6.6 ================= -->
+<section class="unit" id="s6">
+  <div class="unit-head"><span class="tag">6.6</span><div>
+    <h2>高階導數（Higher Order Derivatives）</h2>
+    <ul><li>記號：f″、f‴、f⁽⁴⁾、d²y/dx²；四階以上用括號，f⁽⁴⁾ 是微分 4 次，不是四次方</li><li>位置 s → 速度 v = s′ → 加速度 a = s″；速度為 0 時加速度不一定是 0</li></ul>
+  </div></div>
+  <div class="top6">
+    <div class="card info-strip"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s6" role="img" aria-label="資訊圖表：高階導數"></div><div class="cap">點一下放大全圖</div></div>
+    <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="15,16"></div></div>
+  </div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：f、f′、f″ 三層對照</h3>
+      <div class="seg" id="v6fn"><button class="on" data-fx="mot">位置 t³ − 6t² + 9t</button><button data-fx="poly">x⁴ − 3x³ + 2x − 7</button><button data-fx="sqrt">√x</button><button data-fx="xcos">x cos x</button><button data-fx="sin">sin x</button><button data-fx="e2">e^(2x)</button></div>
+      <svg id="v6" viewBox="0 0 520 420"></svg>
+      <div class="ctrl"><label><span id="v6xl">x</span> = <b id="v6xv"></b> <input type="range" id="v6x" min="0" max="1000" value="250"></label><button class="btn" id="v6play">▶ 播放</button></div>
+      <div class="readout" id="v6out"></div>
+      <p class="hint">三層圖共用同一條直線。上層的斜率就是中層的高度，中層的斜率就是下層的高度。位置模式下看 t = 1、t = 3：速度是 0，加速度卻不是 0。</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s6"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6.7 ================= -->
+<section class="unit" id="s7">
+  <div class="unit-head"><span class="tag">6.7</span><div>
+    <h2>不定型與羅必達法則（Indeterminate Forms and L'Hôpital's Rule）</h2>
+    <ul><li>先代入檢查：只有 0/0 或 ∞/∞ 型才能用；分子、分母「各自」微分，不是商法則</li><li>不能用的兩種情形：不是不定型（代入就有答案）、f′/g′ 的極限不存在（羅必達失效，要換方法）</li></ul>
+  </div></div>
+  <div class="top6">
+    <div class="card info-strip"><h3><span class="n">4</span>資訊圖表重點</h3><div class="info-crop" data-crop="s7" role="img" aria-label="資訊圖表：羅必達法則"></div><div class="cap">點一下放大全圖</div></div>
+    <div class="card"><h3><span class="n">1</span>NotebookLM 簡報</h3><div class="carousel" data-slides="17,18"></div></div>
+  </div>
+  <div class="grid-b">
+    <div class="card viz"><h3><span class="n">2</span>互動視覺化：羅必達放大鏡</h3>
+      <div class="seg" id="v7fn"><button class="on" data-fx="m1">(x³ − 1)/(x² − 1)</button><button data-fx="m2">sin x / x</button><button data-fx="m3">(1 − cos x)/x²</button><button data-fx="m4">(eˣ − 1 − x)/x²</button><button data-fx="m5">ln x / x，x → ∞</button><button data-fx="m6">x²/eˣ，x → ∞</button><button data-fx="m7">✘ (x + 1)/(x + 2)</button><button data-fx="m8">⚠ (x + sin x)/x</button></div>
+      <svg id="v7" viewBox="0 0 520 400"></svg>
+      <div class="ctrl"><label id="v7zl">放大 <input type="range" id="v7z" min="0" max="100" value="0"></label><label class="chk"><input type="checkbox" id="v7lh" checked> 顯示 f′/g′（羅必達）</label></div>
+      <div class="readout" id="v7out"></div>
+      <div id="v7tbl"></div>
+      <p class="hint">上圖：分子 f（青）與分母 g（粉紅）一起趨近 0（或一起變大）。下圖：黃線是 f/g，橘色虛線是 f′/g′，在 x → a 時兩者趨近同一個值。看看最後兩個「不能用」的例子哪裡不一樣。</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3><span class="n">3</span>隨堂評量</h3><div class="quiz" data-quiz="s7"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Review ================= -->
+<section class="unit" id="review">
+  <div class="unit-head"><span class="tag">★</span><div>
+    <h2>總複習</h2>
+    <ul><li>封面、本章重點總整理、形成性評量 10 題（附答案）、NotebookLM 教學影片，以及完整資訊圖表（含常見錯誤警示）</li></ul>
+  </div></div>
+  <div class="review-grid">
+    <div>
+      <div class="card"><h3><span class="n">1</span>NotebookLM 簡報：重點總整理與形成性評量</h3><div class="carousel" data-slides="1,19,20,21"></div></div>
+      <div class="card" style="margin-top:18px"><h3><span class="n">▶</span>NotebookLM 教學影片</h3>
+        <div class="yt-player"><iframe src="https://www.youtube.com/embed/T5OfeG8k-gI?rel=0&amp;playsinline=1" title="微積分第六章 導數與微分法 教學影片" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <div class="yt-bar"><span class="hint" style="margin:0">若無法播放，請改在 YouTube 觀看</span><a href="https://youtu.be/T5OfeG8k-gI" target="_blank" rel="noopener">在 YouTube 開啟 ↗</a></div>
+      </div>
+    </div>
+    <div class="card"><h3><span class="n">4</span>完整資訊圖表</h3><img class="full-info" src="assets/infographic.jpg" alt="微積分第六章完整資訊圖表"><div class="cap">點一下放大</div></div>
+  </div>
+</section>
+</main>
+
+
+<!-- ================= Tools ================= -->
+<aside class="tools" id="tools">
+  <div class="tools-head" id="toolsHead"><span class="lbl">🧰 教學工具</span><button id="toolsMin" title="收合成工具列">«</button></div>
+  <div class="tools-body">
+    <div class="tool-tabs">
+      <button class="on" data-t="lot" title="抽籤"><i>🎲</i><span>抽籤</span></button><button data-t="timer" title="計時器"><i>⏱</i><span>計時</span></button><button data-t="pen" title="畫筆"><i>✏️</i><span>畫筆</span></button>
+    </div>
+
+    <div class="tool-pane on" data-p="lot">
+      <div class="trow">座號 <input type="number" id="lotFrom" value="1" min="1"> 到 <input type="number" id="lotTo" value="30" min="1"></div>
+      <label class="chk"><input type="checkbox" id="lotNoRep" checked> 抽過的不重複</label>
+      <div class="lot-num" id="lotNum">?</div>
+      <button class="tbig" id="lotGo">🎲 開始抽籤</button>
+      <div class="lot-info" id="lotInfo">已抽：</div>
+      <div class="lot-hist" id="lotHist"></div>
+      <div class="trow"><button class="tbtn" id="lotReset">清除紀錄</button><label class="chk" style="flex:1"><input type="checkbox" id="lotBig" checked> 放大顯示</label></div>
+    </div>
+
+    <div class="tool-pane" data-p="timer">
+      <div class="timer-disp" id="tDisp">03:00</div>
+      <div class="trow">
+        <button class="tbtn" data-s="30">30秒</button><button class="tbtn" data-s="60">1分</button><button class="tbtn" data-s="180">3分</button><button class="tbtn" data-s="300">5分</button><button class="tbtn" data-s="600">10分</button>
+      </div>
+      <div class="trow">
+        <button class="tbtn" data-d="-60">−1分</button><button class="tbtn" data-d="-10">−10秒</button><button class="tbtn" data-d="10">+10秒</button><button class="tbtn" data-d="60">+1分</button>
+      </div>
+      <button class="tbig" id="tStart">▶ 開始</button>
+      <div class="trow"><button class="tbtn" id="tReset">↺ 重設</button><button class="tbtn" id="tBig">⛶ 放大</button><label class="chk"><input type="checkbox" id="tSound" checked> 鈴聲</label></div>
+    </div>
+
+    <div class="tool-pane" data-p="pen">
+      <button class="tbig" id="penToggle">✏️ 開始畫筆</button>
+      <div class="swatches" id="penColors"></div>
+      <div class="trow">粗細 <input type="range" id="penSize" min="2" max="24" value="5" style="flex:1;accent-color:var(--cyan)"></div>
+      <div class="trow" id="penModes"><button class="tbtn on" data-m="pen">畫筆</button><button class="tbtn" data-m="hl">螢光筆</button><button class="tbtn" data-m="er">橡皮擦</button></div>
+      <div class="trow"><button class="tbtn" id="penUndo">↶ 復原</button><button class="tbtn" id="penClear">🗑 全部清除</button></div>
+      <p class="hint">畫的內容會跟著頁面捲動。按 Esc 結束畫筆。</p>
+    </div>
+  </div>
+</aside>
+
+<canvas id="ink"></canvas>
+<div class="overlay" id="lightbox"><img alt="放大圖"></div>
+<div class="overlay" id="bigShow"><div><div class="bignum" id="bigNum"></div><div class="bigsub" id="bigSub">點任意處關閉</div></div></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(g,x,y,s,cls='lbl',anchor='middle'){const t=el('text',{x,y,class:cls,'text-anchor':anchor,'dominant-baseline':'middle'},g);t.textContent=s;return t;}
+const D=Math.PI/180;
+function norm(d){while(d<=-Math.PI)d+=2*Math.PI;while(d>Math.PI)d-=2*Math.PI;return d;}
+function arcD(P,Q,R,r,sector){const a1=Math.atan2(Q.y-P.y,Q.x-P.x);const d=norm(Math.atan2(R.y-P.y,R.x-P.x)-a1);const a2=a1+d;
+  const x1=P.x+r*Math.cos(a1),y1=P.y+r*Math.sin(a1),x2=P.x+r*Math.cos(a2),y2=P.y+r*Math.sin(a2);
+  const s=`A${r},${r} 0 0 ${d>0?1:0} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+  return sector?`M${P.x},${P.y} L${x1.toFixed(1)},${y1.toFixed(1)} ${s} Z`:`M${x1.toFixed(1)},${y1.toFixed(1)} ${s}`;}
+function midDir(P,Q,R){const a1=Math.atan2(Q.y-P.y,Q.x-P.x);return a1+norm(Math.atan2(R.y-P.y,R.x-P.x)-a1)/2;}
+function ang(P,Q,R){return Math.abs(norm(Math.atan2(Q.y-P.y,Q.x-P.x)-Math.atan2(R.y-P.y,R.x-P.x)))/D;}
+function dist(P,Q){return Math.hypot(P.x-Q.x,P.y-Q.y);}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+function drag(svg,h,onMove){h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);
+  const mv=ev=>onMove(svgPt(svg,ev));const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);});}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f0=v=>Math.round(v), f1=v=>(Math.round(v*10)/10).toString();
+
+/* ================= Carousel ================= */
+function buildCarousel(root){
+  const ids=root.dataset.slides.split(',').map(Number);
+  root.innerHTML=`<div class="car-stage">${ids.map((n,i)=>`<img src="assets/slides/slide${String(n).padStart(2,'0')}.jpg" alt="簡報第 ${n} 頁" class="${i?'':'on'}" draggable="false">`).join('')}
+    <button class="car-btn prev" aria-label="上一張">‹</button><button class="car-btn next" aria-label="下一張">›</button>
+    <button class="car-fs" title="全螢幕播放">⛶</button></div>
+    <div class="car-bar"><div class="dots">${ids.map((n,i)=>`<button class="dot ${i?'':'on'}" aria-label="第 ${i+1} 張"></button>`).join('')}</div><span class="count">1 / ${ids.length}</span></div>`;
+  let i=0;const st=$('.car-stage',root),imgs=$$('img',root),dots=$$('.dot',root),cnt=$('.count',root);
+  const go=k=>{i=(k+ids.length)%ids.length;imgs.forEach((im,j)=>im.classList.toggle('on',j===i));dots.forEach((d,j)=>d.classList.toggle('on',j===i));cnt.textContent=`${i+1} / ${ids.length}`;};
+  $('.prev',root).onclick=()=>go(i-1);$('.next',root).onclick=()=>go(i+1);
+  dots.forEach((d,j)=>d.onclick=()=>go(j));
+  root.tabIndex=0;
+  const key=e=>{if(e.key==='ArrowLeft'){go(i-1);e.preventDefault();}if(e.key==='ArrowRight'){go(i+1);e.preventDefault();}};
+  root.addEventListener('keydown',key);
+  document.addEventListener('keydown',e=>{if(document.fullscreenElement===st)key(e);});
+  $('.car-fs',root).onclick=()=>{document.fullscreenElement?document.exitFullscreen():st.requestFullscreen&&st.requestFullscreen();};
+  let sx=null;st.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))sx=e.clientX;});
+  st.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50)go(i+(e.clientX<sx?1:-1));sx=null;});
+}
+$$('.carousel').forEach(buildCarousel);
+
+/* ================= Infographic crops ================= */
+const IW=1536,IH=2752;
+const CROPS={s1:[24,176,730,996],s2:[784,176,730,788],s3:[24,1190,730,616],s4:[784,982,730,578],s5:[24,1822,730,582],s6:[784,1578,730,423],s7:[784,2018,730,386]};
+const lb=$('#lightbox');
+function openLB(src){$('img',lb).src=src;lb.classList.add('on');}
+lb.onclick=()=>lb.classList.remove('on');
+$$('.info-crop').forEach(r=>{const[x,y,w,h]=CROPS[r.dataset.crop];
+  r.style.aspectRatio=`${w}/${h}`;r.style.backgroundImage='url(assets/infographic.jpg)';
+  r.style.backgroundSize=`${IW/w*100}% auto`;r.style.backgroundPosition=`${x/(IW-w)*100}% ${y/(IH-h)*100}%`;
+  r.onclick=()=>openLB('assets/infographic.jpg');});
+$('.full-info').onclick=()=>openLB('assets/infographic.jpg');
+
+/* ================= Quiz ================= */
+const QUIZ={
+ s1:[
+  {q:'用定義求 f(x) = x² 在 x = 1 的導數：lim<sub>h→0</sub> [(1 + h)² − 1]/h = ？',o:['1','2','2 + h','不存在'],a:1,e:'[(1 + 2h + h²) − 1]/h = 2 + h，h → 0 時趨近 2，所以 f′(1) = 2。'},
+  {q:'y = x⁵ − 3x² + 7 的導數是？',o:['5x⁴ − 6x','5x⁴ − 6x + 7','5x⁴ − 3x','x⁴ − 6x'],a:0,e:'冪次法則逐項微分：(x⁵)′ = 5x⁴，(−3x²)′ = −6x，常數 7 微分為 0。'},
+  {q:'y = √x 的導數是？',o:['1/(2√x)','2√x','1/√x','√x/2'],a:0,e:'√x = x^(1/2)，(x^(1/2))′ = (1/2)x^(−1/2) = 1/(2√x)。'},
+  {q:'f(x) = |x| 在 x = 0 的情形是？',o:['連續且可微','連續但不可微','不連續但可微','不連續也不可微'],a:1,e:'|x| 的圖形在 0 沒有斷開，所以連續；但左導數 −1、右導數 1 不相等（尖角），所以不可微。可微 ⇒ 連續，反過來不成立。'},
+  {q:'【進階】y = (2x + 1)/(x − 3) 的導數是？',o:['−7/(x − 3)²','7/(x − 3)²','2','(4x − 5)/(x − 3)²'],a:0,e:'商法則「下微上減上微下，除以下的平方」：[2(x − 3) − (2x + 1)·1]/(x − 3)² = −7/(x − 3)²。'},
+  {q:'【進階】已知 f(2) = 3、f′(2) = 1、g(2) = −2、g′(2) = 4，則 (fg)′(2) = ？',o:['4','10','14','−2'],a:1,e:'積法則：(fg)′ = f′g + fg′ = 1 × (−2) + 3 × 4 = 10。若誤用 f′·g′ 會得到 4。'},
+  {q:'【進階】y = (3x² − 5)⁴ 的導數是？',o:['4(3x² − 5)³','24x(3x² − 5)³','12x(3x² − 5)³','4(6x)³'],a:1,e:'連鎖律：外層 4(3x² − 5)³ 乘上裡層的導數 6x，得 24x(3x² − 5)³。只寫 4(3x² − 5)³ 是漏乘裡層。'},
+  {q:'【進階】y = x² − 3x 在 x = 2 的切線方程式是？',o:['y = x − 4','y = x − 2','y = 2x − 6','y = −x'],a:0,e:'切點 (2, −2)；y′ = 2x − 3，斜率 1；y + 2 = 1(x − 2)，即 y = x − 4。'},
+  {q:'【挑戰】f(x) = x²（x ≤ 1）、f(x) = ax + b（x > 1）在 x = 1 可微，則 (a, b) = ？',o:['(2, −1)','(1, 0)','(2, 1)','(1, −1)'],a:0,e:'可微必連續：a + b = 1。左導數 2x 在 x = 1 是 2，右導數 a，可微要求 a = 2，所以 b = −1。'},
+  {q:'【挑戰】下列哪個函數在 x = 0 有「垂直切線」？',o:['|x|','∛x','x^(2/3)','x²'],a:1,e:'∛x 在 0 的切線斜率趨近 ∞，是垂直切線。|x| 是尖角，x^(2/3) 是尖點（左右斜率趨近 −∞ 與 +∞），x² 在 0 可微。'},
+  {q:'【挑戰】y = √(x² + 9) 在 x = 4 的切線斜率是？',o:['4/5','1/10','8/5','4/25'],a:0,e:'y′ = x/√(x² + 9)，x = 4 時 = 4/√25 = 4/5。'},
+  {q:'【挑戰】lim<sub>h→0</sub> [(2 + h)³ − 8]/h = ？',o:['0','8','12','不存在'],a:2,e:'這正是 f(x) = x³ 在 x = 2 的導數定義，f′(2) = 3 × 2² = 12。'}],
+ s2:[
+  {q:'(cos x)′ = ？',o:['sin x','−sin x','−cos x','sec²x'],a:1,e:'名字有「co」的 cos、cot、csc 導數都帶負號：(cos x)′ = −sin x。'},
+  {q:'下列哪一個導數「不」帶負號？',o:['(cot x)′','(csc x)′','(sec x)′','(cos x)′'],a:2,e:'(sec x)′ = sec x tan x 沒有負號；(cot x)′ = −csc²x、(csc x)′ = −csc x cot x、(cos x)′ = −sin x。'},
+  {q:'(eˣ)′ = ？',o:['eˣ','x·e^(x−1)','eˣ ln x','1/x'],a:0,e:'eˣ 微分後不變。x·e^(x−1) 是把冪次法則誤用在指數函數上——冪次法則只適用於 xⁿ（指數是常數）。'},
+  {q:'(log₅ x)′ = ？',o:['1/x','1/(x ln 5)','ln 5 / x','5/x'],a:1,e:'換底：log₅ x = ln x / ln 5，ln 5 是常數，所以導數為 1/(x ln 5)。只有 ln x 的導數是 1/x。'},
+  {q:'【進階】y = x² sin x 的導數是？',o:['2x cos x','2x sin x + x² cos x','2x sin x − x² cos x','x² cos x'],a:1,e:'積法則：(x²)′ sin x + x²(sin x)′ = 2x sin x + x² cos x。'},
+  {q:'【進階】y = tan 3x 的導數是？',o:['sec²(3x)','3sec²(3x)','3tan²(3x)','sec²x'],a:1,e:'連鎖律：(tan u)′ = sec²u · u′，u = 3x，u′ = 3，得 3sec²(3x)。'},
+  {q:'【進階】y = ln(x² + 1) 的導數是？',o:['1/(x² + 1)','2x/(x² + 1)','2x·ln(x² + 1)','1/(2x)'],a:1,e:'(ln u)′ = u′/u = 2x/(x² + 1)。'},
+  {q:'【進階】y = tan⁻¹(2x) 的導數是？',o:['1/(1 + 4x²)','2/(1 + 4x²)','2/(1 + 2x²)','1/(1 + x²)'],a:1,e:'(tan⁻¹u)′ = u′/(1 + u²) = 2/(1 + 4x²)。'},
+  {q:'【挑戰】y = eˣ 在 x = 0 的切線方程式是？',o:['y = x','y = x + 1','y = ex','y = 1'],a:1,e:'切點 (0, 1)，斜率 e⁰ = 1，切線 y − 1 = x，即 y = x + 1。'},
+  {q:'【挑戰】y = ln x 在 x = e 的切線方程式是？',o:['y = x/e','y = x − e','y = ex − 1','y = (x + e)/e'],a:0,e:'切點 (e, 1)，斜率 1/e；y − 1 = (x − e)/e，化簡得 y = x/e，剛好通過原點。'},
+  {q:'【挑戰】y = log₅ x 在 x = 5 的切線斜率約為？（ln 5 ≈ 1.609）',o:['0.2','0.124','0.322','1'],a:1,e:'斜率 = 1/(5 ln 5) ≈ 1/8.047 ≈ 0.124。0.2 是忘了 ln 5 的結果。'},
+  {q:'【挑戰】曲線 y = x·eˣ 在哪裡有水平切線？',o:['x = 0','x = −1','x = 1','沒有水平切線'],a:1,e:'y′ = eˣ + x eˣ = (x + 1)eˣ，eˣ > 0，所以 y′ = 0 ⇔ x = −1。'}],
+ s3:[
+  {q:'隱函數微分時，y² 對 x 微分等於？',o:['2y','2y·y′','2x','(y′)²'],a:1,e:'y 是 x 的函數，用連鎖律：(y²)′ = 2y · dy/dx。忘了乘 y′ 是最常見的錯。'},
+  {q:'xy 對 x 微分等於？',o:['y′','x·y′','y + x·y′','1'],a:2,e:'x 與 y 相乘要用積法則：(xy)′ = 1·y + x·y′。'},
+  {q:'隱函數微分四步驟的正確順序是？',o:['兩邊對 x 微分 → dy/dx 的項移左 → 提出 dy/dx → 解出 dy/dx','解出 dy/dx → 兩邊微分 → 移項 → 提出','提出 dy/dx → 兩邊微分 → 移項 → 解出','兩邊微分 → 解出 dy/dx → 移項 → 提出'],a:0,e:'先微分，再把含 dy/dx 的項集中到左邊、提出公因式，最後除過去解出 dy/dx。'},
+  {q:'圓 x² + y² = 25 的 dy/dx = ？',o:['−x/y','x/y','−y/x','−2x'],a:0,e:'2x + 2y·y′ = 0 ⇒ y′ = −x/y。'},
+  {q:'【進階】圓 x² + y² = 25 在 (3, 4) 的切線方程式是？',o:['3x + 4y = 25','4x + 3y = 24','3x − 4y = −7','y = −3x/4'],a:0,e:'斜率 −3/4；y − 4 = −(3/4)(x − 3) ⇒ 4y − 16 = −3x + 9 ⇒ 3x + 4y = 25。'},
+  {q:'【進階】x² + xy + y² = 7 在 (1, 2) 的切線斜率是？',o:['−4/5','−5/4','4/5','−1/2'],a:0,e:'2x + y + x·y′ + 2y·y′ = 0 ⇒ y′ = −(2x + y)/(x + 2y) = −4/5。'},
+  {q:'【進階】笛卡兒葉形線 x³ + y³ = 6xy 在 (3, 3) 的切線斜率是？',o:['−1','1','0','不存在'],a:0,e:'y′ = (2y − x²)/(y² − 2x)，代入 (3, 3)：(6 − 9)/(9 − 6) = −1。'},
+  {q:'【進階】由 sin y = x 求 dy/dx，得到？',o:['cos y','1/cos y','−1/cos y','cos x'],a:1,e:'兩邊對 x 微分：cos y · y′ = 1 ⇒ y′ = 1/cos y = 1/√(1 − x²)，就是 (sin⁻¹x)′。'},
+  {q:'【挑戰】xy + eʸ = e 在 (0, 1) 的切線斜率是？',o:['−1/e','−e','1/e','−1'],a:0,e:'y + x·y′ + eʸ·y′ = 0 ⇒ y′ = −y/(x + eʸ)，代入 (0, 1)：−1/e。'},
+  {q:'【挑戰】x² − xy + y² = 3 在 (1, 2) 的切線是？',o:['y = 2','x = 1','y = 2x','y = −x + 3'],a:0,e:'2x − y − x·y′ + 2y·y′ = 0 ⇒ y′ = (y − 2x)/(2y − x) = 0/3 = 0，水平切線 y = 2。'},
+  {q:'【挑戰】圓 x² + y² = 25 在哪些點有垂直切線？',o:['(0, ±5)','(±5, 0)','(3, ±4)','沒有'],a:1,e:'y′ = −x/y，分母 y = 0 時斜率不存在（垂直切線），對應點 (±5, 0)。'},
+  {q:'【挑戰】x² − xy + y² = 3 在點 (2, 1) 的切線是？',o:['水平切線 y = 1','垂直切線 x = 2','斜率 −3/2','斜率 3/2'],a:1,e:'先確認 4 − 2 + 1 = 3 在曲線上。y′ = (y − 2x)/(2y − x) = (1 − 4)/(2 − 2)，分母為 0、分子不為 0，所以是垂直切線 x = 2。'}],
+ s4:[
+  {q:'數表 x = 0, 1, 2, 3, 4, 5 對應 f(x) = 2.0, 2.6, 3.9, 6.0, 9.1, 13.0。用 x = 1 與 x = 3 估計 f′(2) ≈ ？',o:['1.3','1.7','2.1','3.9'],a:1,e:'對稱差商：(6.0 − 2.6)/(3 − 1) = 3.4/2 = 1.7。'},
+  {q:'對稱差商的公式是？',o:['[f(a + h) − f(a − h)]/(2h)','[f(a + h) − f(a − h)]/h','[f(a + h) − f(a)]/(2h)','f(a)/a'],a:0,e:'兩點 a − h 與 a + h 的距離是 2h，所以分母是 2h。'},
+  {q:'同一張數表，只用 x = 2 與 x = 3（前差）估計 f′(2) ≈ ？',o:['1.7','2.1','1.3','6.0'],a:1,e:'(6.0 − 3.9)/1 = 2.1；後差 (3.9 − 2.6)/1 = 1.3；對稱差商 1.7 正好是兩者的平均。'},
+  {q:'水塔水量 t = 3、5 分時 V = 85、78 公升。估計 V′(4) ≈ ？',o:['−3.5 公升／分','−7 公升／分','3.5 公升／分','−2.67 公升／分'],a:0,e:'(78 − 85)/(5 − 3) = −7/2 = −3.5。負號表示水量在減少。'},
+  {q:'【進階】用數表估計導數時，為什麼要挑最靠近 a、最好把 a 夾在中間的兩點？',o:['離 a 越遠，割線和切線差越多，誤差越大','因為公式規定只能用相鄰兩點','距離越遠算出來越準','其實隨便兩點都一樣'],a:0,e:'導數是 h → 0 時割線斜率的極限，兩點越靠近 a，割線越接近切線；把 a 夾在中間的對稱差商通常最準。'},
+  {q:'【進階】f(x) = x³、a = 2、h = 0.1，對稱差商 [f(2.1) − f(1.9)]/0.2 = ？（真值 12）',o:['12','12.01','12.61','11.41'],a:1,e:'(9.261 − 6.859)/0.2 = 12.01，只差 0.01；前差是 12.61、後差是 11.41。'},
+  {q:'【進階】水塔數表 t = 5、8 分時 V = 78、70 公升。估計 V′(6.5) ≈ ？',o:['−2.67 公升／分','−3.5 公升／分','−8 公升／分','2.67 公升／分'],a:0,e:'6.5 夾在 5 與 8 中間：(70 − 78)/(8 − 5) = −8/3 ≈ −2.67。'},
+  {q:'【進階】上題的 V′(6.5) ≈ −2.67 公升／分，意義是？',o:['t = 6.5 分時，水量每分鐘約減少 2.67 公升','t = 6.5 分時水塔剩 2.67 公升','總共流掉 2.67 公升','水量每分鐘增加 2.67 公升'],a:0,e:'導數是瞬時變化率，單位「公升／分」；負號代表減少。'},
+  {q:'【挑戰】數表 x = 1.0, 1.5, 2.0, 2.5 對應 f = 3.2, 4.1, 5.6, 7.9，估計 f′(2) ≈ ？',o:['3.0','3.8','4.6','5.6'],a:1,e:'對稱差商 (7.9 − 4.1)/(2.5 − 1.5) = 3.8。後差 (5.6 − 4.1)/0.5 = 3.0，前差 (7.9 − 5.6)/0.5 = 4.6。'},
+  {q:'【挑戰】用對稱差商（h = 0.1）估計 sin x 在 x = 1 的導數得 0.5394，真值 cos 1 ≈ 0.5403，誤差約？',o:['0.0009','0.009','0.09','0'],a:0,e:'|0.5394 − 0.5403| = 0.0009，對稱差商非常準。'},
+  {q:'【挑戰】計算機的數值微分算 |x| 在 x = 0 得到 0，正確的解讀是？',o:['|x| 在 0 不可微，計算機用的對稱差商剛好左右抵消成 0','|x| 在 0 的導數真的是 0','|x| 在 0 有水平切線','計算機壞了'],a:0,e:'[|h| − |−h|]/(2h) = 0，但左導數 −1、右導數 1，導數不存在。用數值方法前要先確認函數可微。'},
+  {q:'【挑戰】若 f 是二次函數，對稱差商 [f(a + h) − f(a − h)]/(2h) 與真值 f′(a) 比較？',o:['不論 h 多少都完全相等','一定偏大','一定偏小','要看 h 的正負'],a:0,e:'f = px² + qx + r 時，[f(a + h) − f(a − h)]/(2h) = (4pah + 2qh)/(2h) = 2pa + q = f′(a)，誤差剛好抵消。'}],
+ s5:[
+  {q:'函數 f 與反函數 f⁻¹ 的圖形對哪一條直線對稱？',o:['x 軸','y 軸','y = x','y = −x'],a:2,e:'x 與 y 互換就是對直線 y = x 鏡射。'},
+  {q:'若 (2, 5) 在 y = f(x) 上，則哪一點在 y = f⁻¹(x) 上？',o:['(2, 5)','(5, 2)','(−2, −5)','(1/2, 1/5)'],a:1,e:'(a, b) 在 f 上 ⇔ (b, a) 在 f⁻¹ 上。'},
+  {q:'已知 f(2) = 5、f′(2) = 4，則 (f⁻¹)′(5) = ？',o:['1/4','4','1/5','5'],a:0,e:'f⁻¹(5) = 2，(f⁻¹)′(5) = 1/f′(2) = 1/4。'},
+  {q:'反函數導數公式 (f⁻¹)′(b) = 1/f′(a) 中，a 與 b 的關係是？',o:['f(a) = b','f(b) = a','a = b','a = 1/b'],a:0,e:'(a, b) 是 f 上的點，也就是 f(a) = b；要先找出 a 再代入 f′。'},
+  {q:'【進階】f(x) = x³ + x + 1，求 (f⁻¹)′(3)。',o:['1/4','1/28','4','1/3'],a:0,e:'f′ = 3x² + 1 > 0，反函數存在。f(1) = 3，所以 a = 1，f′(1) = 4，(f⁻¹)′(3) = 1/4。1/28 是誤代 f′(3)。'},
+  {q:'【進階】f(x) = 2x + sin x，求 (f⁻¹)′(0)。',o:['1/3','3','1/2','1'],a:0,e:'f′ = 2 + cos x ≥ 1 > 0；f(0) = 0，f′(0) = 3，(f⁻¹)′(0) = 1/3。'},
+  {q:'【進階】已知 f(2) = 5、f′(2) = 4、f(5) = 9、f′(5) = 7，則 (f⁻¹)′(5) = ？',o:['1/7','1/4','7','4'],a:1,e:'陷阱題：5 是 f⁻¹ 的輸入，f⁻¹(5) = 2，所以要用 f′(2) = 4，答案 1/4，不是 1/f′(5) = 1/7。'},
+  {q:'【進階】反函數導數五步驟中，「x 和 y 互換」之後的下一步是？',o:['對 y 微分，得 dx/dy','取倒數','確認反函數存在','寫出原函數'],a:0,e:'順序：確認反函數存在 → 寫出 y = f(x) → x、y 互換得 x = f(y) → 對 y 微分得 dx/dy = f′(y) → 取倒數 dy/dx = 1/f′(y)。'},
+  {q:'【挑戰】f(x) = x³ + 2x + 1，求 (f⁻¹)′(4)。',o:['1/5','1/50','5','1/4'],a:0,e:'f(1) = 4，f′(x) = 3x² + 2，f′(1) = 5，(f⁻¹)′(4) = 1/5。'},
+  {q:'【挑戰】f(x) = x³ 在 x = 0 有水平切線，則 f⁻¹(x) = ∛x 在 x = 0？',o:['有垂直切線，不可微','導數也是 0','導數是 1','導數是 3'],a:0,e:'f′(0) = 0，倒數 1/0 不存在；水平切線對 y = x 鏡射後變成垂直切線。'},
+  {q:'【挑戰】用五步驟由 y = eˣ 推導：x = eʸ ⇒ dx/dy = eʸ ⇒ dy/dx = 1/eʸ，再換回 x 得？',o:['1/x','eˣ','ln x','x'],a:0,e:'因為 x = eʸ，所以 1/eʸ = 1/x，這就是 (ln x)′ = 1/x。'},
+  {q:'【挑戰】f(x) = x⁵ + 2x − 1，求 (f⁻¹)′(2)。',o:['1/7','1/82','7','1/2'],a:0,e:'f(1) = 1 + 2 − 1 = 2，f′(x) = 5x⁴ + 2，f′(1) = 7，(f⁻¹)′(2) = 1/7。'}],
+ s6:[
+  {q:'f(x) = x⁴，f″(x) = ？',o:['12x²','4x³','24x','(4x³)²'],a:0,e:'f′ = 4x³，再微分一次 f″ = 12x²。f″ 不是 (f′)²。'},
+  {q:'記號 d²y/dx² 表示？',o:['y 的二階導數','(dy/dx)²','y² 的導數','2 倍的 dy/dx'],a:0,e:'d²y/dx² 是把 dy/dx 再對 x 微分一次，等同 y″。'},
+  {q:'f⁽⁴⁾(x) 表示？',o:['f 微分 4 次','f 的四次方','4f(x)','f(4x)'],a:0,e:'括號內的數字是微分次數；四階以上用括號，避免寫一長串撇號。'},
+  {q:'s(t) 是位置函數，加速度是？',o:['s″(t)','s′(t)','s(t)/t','s‴(t)'],a:0,e:'速度 v = s′，加速度 a = v′ = s″。'},
+  {q:'【進階】f(x) = √x，f″(4) = ？',o:['−1/32','1/4','−1/4','1/32'],a:0,e:'f′ = (1/2)x^(−1/2)，f″ = −(1/4)x^(−3/2) = −1/(4x√x)；x = 4 時 = −1/(4 × 4 × 2) = −1/32。'},
+  {q:'【進階】f(x) = x cos x，f″(x) = ？',o:['−2sin x − x cos x','−x cos x','cos x − x sin x','−2sin x + x cos x'],a:0,e:'f′ = cos x − x sin x；f″ = −sin x − (sin x + x cos x) = −2sin x − x cos x。'},
+  {q:'【進階】f(x) = x⁴ − 3x³ + 2x − 7，f‴(1) = ？',o:['6','24','−18','0'],a:0,e:'f′ = 4x³ − 9x² + 2，f″ = 12x² − 18x，f‴ = 24x − 18，f‴(1) = 6。'},
+  {q:'【進階】s(t) = t³ − 6t² + 9t，t = 1 時的速度與加速度為？',o:['v = 0、a = −6','v = 0、a = 0','v = 4、a = −6','v = 0、a = 6'],a:0,e:'v = 3t² − 12t + 9，v(1) = 0；a = 6t − 12，a(1) = −6。速度 0 時加速度不一定是 0。'},
+  {q:'【挑戰】(sin x)⁽²⁷⁾ = ？',o:['−cos x','cos x','sin x','−sin x'],a:0,e:'sin → cos → −sin → −cos → sin，每 4 次循環；27 = 4 × 6 + 3，對應第 3 個：−cos x。'},
+  {q:'【挑戰】(e^(2x))⁽ⁿ⁾ = ？',o:['2ⁿe^(2x)','e^(2x)','2n·e^(2x)','n·e^(2x)'],a:0,e:'每微分一次就多乘一個 2（連鎖律），微分 n 次得 2ⁿe^(2x)。'},
+  {q:'【挑戰】x² + y² = 25，d²y/dx² = ？',o:['−25/y³','−x/y','−1/y','25/y³'],a:0,e:'y′ = −x/y；y″ = −(y − x·y′)/y² = −(y + x²/y)/y² = −(x² + y²)/y³ = −25/y³。'},
+  {q:'【挑戰】f(x) = x²eˣ，f″(0) = ？',o:['2','0','1','4'],a:0,e:'f′ = (x² + 2x)eˣ，f″ = (x² + 4x + 2)eˣ，f″(0) = 2。'}],
+ s7:[
+  {q:'下列哪一個是不定型？',o:['1/0','0/1','0/0','∞/1'],a:2,e:'0/0 的極限可能是任何數（x/x → 1、2x/x → 2、x²/x → 0），所以叫不定型。其他三個的結果是確定的（或趨近無限大）。'},
+  {q:'lim<sub>x→1</sub> (x³ − 1)/(x² − 1) = ？',o:['3/2','0','1','不存在'],a:0,e:'0/0 型，羅必達：3x²/(2x) → 3/2。也可因式分解 (x² + x + 1)/(x + 1) → 3/2 驗證。'},
+  {q:'lim<sub>x→0</sub> (sin x)/x = ？',o:['1','0','∞','不存在'],a:0,e:'0/0 型，羅必達：cos x / 1 → 1。'},
+  {q:'羅必達法則的正確做法是？',o:['分子、分母各自微分再求極限','對 f/g 用商法則','只微分分子','分子分母交叉相乘'],a:0,e:'lim f/g = lim f′/g′（0/0 或 ∞/∞ 型時），是分子分母「各自」微分，不是 (f/g)′。'},
+  {q:'【進階】lim<sub>x→0</sub> (1 − cos x)/x² = ？',o:['1/2','0','1','2'],a:0,e:'0/0 ⇒ sin x/(2x)，仍是 0/0 ⇒ cos x/2 → 1/2。'},
+  {q:'【進階】lim<sub>x→0</sub> (eˣ − 1 − x)/x² = ？',o:['1/2','1','0','∞'],a:0,e:'連用兩次：(eˣ − 1)/(2x) → eˣ/2 → 1/2。每用一次前都要確認仍是不定型。'},
+  {q:'【進階】lim<sub>x→∞</sub> (ln x)/x = ？',o:['0','1','∞','不存在'],a:0,e:'∞/∞ 型：(1/x)/1 → 0。對數函數長得比 x 慢。'},
+  {q:'【進階】lim<sub>x→0</sub> (x + 1)/(x + 2) = ？',o:['1/2','1','0','不存在'],a:0,e:'直接代入得 1/2，不是不定型，不能用羅必達（硬用會得到 1/1 = 1，錯）。'},
+  {q:'【挑戰】lim<sub>x→∞</sub> (x + sin x)/x = ？',o:['1','2','0','不存在'],a:0,e:'羅必達得 (1 + cos x)/1，振盪無極限——這時羅必達「沒有結論」。改寫 1 + (sin x)/x → 1 + 0 = 1。'},
+  {q:'【挑戰】lim<sub>x→0⁺</sub> x ln x = ？',o:['0','−∞','1','−1'],a:0,e:'0·∞ 型，改寫成 (ln x)/(1/x)（∞/∞ 型）⇒ (1/x)/(−1/x²) = −x → 0。'},
+  {q:'【挑戰】lim<sub>h→0</sub> [√(4 + h) − 2]/h = ？',o:['1/4','1/2','0','2'],a:0,e:'0/0 ⇒ [1/(2√(4 + h))]/1 → 1/4。這也正是 √x 在 x = 4 的導數。'},
+  {q:'【挑戰】lim<sub>x→0</sub> (e^(3x) − 1)/sin x = ？',o:['3','1','1/3','0'],a:0,e:'0/0 ⇒ 3e^(3x)/cos x → 3/1 = 3。'}]
+};
+/* 選項順序：每題用固定的亂數重排（每次開啟都一樣），避免正解都集中在 A */
+function quizPerm(key,k,n){let s=7;for(const c of key)s=(s*31+c.charCodeAt(0))%2147483647;s=(s+k*977)%2147483647;
+  const p=[...Array(n).keys()];for(let i=n-1;i>0;i--){s=(s*48271)%2147483647;const j=s%(i+1);[p[i],p[j]]=[p[j],p[i]];}return p;}
+function quizItems(key){return QUIZ[key].map((it,k)=>{const p=quizPerm(key,k,it.o.length);return {q:it.q,o:p.map(j=>it.o[j]),a:p.indexOf(it.a),e:it.e};});}
+function buildQuiz(root){
+  const qs=quizItems(root.dataset.quiz);let score=0,done=0;
+  root.innerHTML=qs.map((it,k)=>`<div class="q" data-k="${k}"><p class="qt"><b>Q${k+1}</b>${it.q}</p><div class="opts">${it.o.map((o,j)=>`<button class="opt" data-j="${j}"><span>${'ABCD'[j]}</span>${o}</button>`).join('')}</div><p class="exp"></p></div>`).join('')
+    +`<div class="q-foot"><span class="score">得分 0 / ${qs.length}</span><button class="btn" data-reset>重新作答</button></div>`;
+  $$('.q',root).forEach(qd=>{const it=qs[qd.dataset.k];
+    $$('.opt',qd).forEach(b=>b.onclick=()=>{if(qd.classList.contains('answered'))return;qd.classList.add('answered');
+      const ok=+b.dataset.j===it.a;b.classList.add(ok?'right':'wrong');$$('.opt',qd)[it.a].classList.add('right');
+      const ex=$('.exp',qd);ex.textContent=(ok?'✔ 答對了！':'✘ 正解是 '+'ABCD'[it.a]+'。')+' '+it.e;ex.classList.add(ok?'ok':'no');
+      if(ok)score++;done++;$('.score',root).textContent=`得分 ${score} / ${qs.length}`+(done===qs.length&&score===qs.length?'  🎉 全對！':'');});});
+  $('[data-reset]',root).onclick=()=>buildQuiz(root);
+}
+$$('.quiz').forEach(buildQuiz);
+/* ================= Plot helpers ================= */
+let CLIPN=0;
+function mkPlot(svg,x0,x1,y0,y1,opt={}){
+  const W=520,H=320,L=opt.L??34,R=opt.R??14,T=opt.T??14,B=opt.B??26;
+  const X=x=>L+(x-x0)/(x1-x0)*(W-L-R), Y=y=>H-B-(y-y0)/(y1-y0)*(H-T-B);
+  const IX=px=>x0+(px-L)/(W-L-R)*(x1-x0);
+  const id='clip'+(++CLIPN);
+  const defs=el('defs',{},svg);const cp=el('clipPath',{id},defs);el('rect',{x:L,y:T,width:W-L-R,height:H-T-B},cp);
+  return {X,Y,IX,x0,x1,y0,y1,L,R,T,B,W,H,clip:`url(#${id})`};
+}
+function drawAxes(g,P,xs,ys,xlab=v=>fmtN(v),ylab=v=>fmtN(v)){
+  const ticks=(a,b,s)=>{const r=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+1e-9;v+=s)r.push(+v.toFixed(10));return r;};
+  for(const v of ticks(P.x0,P.x1,xs))el('line',{x1:P.X(v),y1:P.T,x2:P.X(v),y2:P.H-P.B,stroke:'rgba(120,190,255,.12)'},g);
+  for(const v of ticks(P.y0,P.y1,ys))el('line',{x1:P.L,y1:P.Y(v),x2:P.W-P.R,y2:P.Y(v),stroke:'rgba(120,190,255,.12)'},g);
+  const ax=P.y0<=0&&P.y1>=0?P.Y(0):P.H-P.B, ay=P.x0<=0&&P.x1>=0?P.X(0):P.L;
+  el('line',{x1:P.L,y1:ax,x2:P.W-P.R,y2:ax,stroke:'#9fb6d9','stroke-width':1.5},g);
+  el('line',{x1:ay,y1:P.T,x2:ay,y2:P.H-P.B,stroke:'#9fb6d9','stroke-width':1.5},g);
+  for(const v of ticks(P.x0,P.x1,xs)){if(Math.abs(v)<1e-12&&ay!==P.L)continue;txt(g,P.X(v),Math.min(ax+13,P.H-8),xlab(v),'lbl sm');}
+  for(const v of ticks(P.y0,P.y1,ys)){if(Math.abs(v)<1e-12&&ax!==P.H-P.B)continue;txt(g,ay-5,P.Y(v),ylab(v),'lbl sm','end');}
+}
+function curve(g,P,f,attrs,n=240){let d='',pen=false;
+  for(let i=0;i<=n;i++){const x=P.x0+(P.x1-P.x0)*i/n,y=f(x);
+    if(!isFinite(y)){pen=false;continue;}const yy=clamp(P.Y(y),-2000,2000);d+=(pen?'L':'M')+P.X(x).toFixed(1)+','+yy.toFixed(1);pen=true;}
+  return el('path',Object.assign({d,fill:'none','clip-path':P.clip},attrs),g);}
+function fmtN(v,dg=4){if(!isFinite(v))return '—';const a=Math.abs(v);
+  if(a!==0&&(a>=1e7||a<1e-4))return v.toExponential(3).replace('e+',' × 10^').replace('e-',' × 10^-');
+  return (+v.toFixed(dg)).toLocaleString('en-US',{maximumFractionDigits:dg});}
+function sup(n){const m={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return String(n).split('').map(c=>m[c]||c).join('');}
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function segTabs(root,cb){$$('button',root).forEach(b=>b.addEventListener('click',()=>{$$('button',root).forEach(x=>x.classList.toggle('on',x===b));cb(b);}));}
+
+
+/* ================= Shared helpers for chapter 6 ================= */
+const PI=Math.PI;
+const mns=s=>String(s).replace(/-/g,'−');
+const nf=(v,d=3)=>isFinite(v)?mns(fmtN(Math.abs(v)<1e-12?0:v,d)):'不存在';
+function frame(svg,x0,x1,y0,y1,o={}){const W=o.W||520,H=o.H||320,L=o.L??34,R=o.R??14,T=o.T??14,B=o.B??26;
+  const X=x=>L+(x-x0)/(x1-x0)*(W-L-R),Y=y=>H-B-(y-y0)/(y1-y0)*(H-T-B);
+  const IX=px=>x0+(px-L)/(W-L-R)*(x1-x0),IY=py=>y0+(H-B-py)/(H-T-B)*(y1-y0);
+  const id='clip'+(++CLIPN);const defs=el('defs',{},svg);const cp=el('clipPath',{id},defs);el('rect',{x:L,y:T,width:W-L-R,height:H-T-B},cp);
+  return {X,Y,IX,IY,x0,x1,y0,y1,L,R,T,B,W,H,clip:`url(#${id})`};}
+const clearDefs=svg=>svg.querySelectorAll(':scope>defs').forEach(d=>d.remove());
+function eqFrame(svg,bx0,bx1,by0,by1,o={}){const W=o.W||520,H=o.H||320,L=o.L??34,R=o.R??14,T=o.T??14,B=o.B??26;
+  const pw=W-L-R,ph=H-T-B;let cx=(bx0+bx1)/2,cy=(by0+by1)/2,hw=(bx1-bx0)/2,hh=(by1-by0)/2;
+  if(hw/hh<pw/ph)hw=hh*pw/ph;else hh=hw*ph/pw;
+  return frame(svg,cx-hw,cx+hw,cy-hh,cy+hh,o);}
+function niceStep(span){const raw=span/7,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function lineAt(g,P,x,y,slope,attrs){const xa=P.x0,xb=P.x1;return el('line',Object.assign({x1:P.X(xa),y1:clamp(P.Y(y+slope*(xa-x)),-4000,4000),x2:P.X(xb),y2:clamp(P.Y(y+slope*(xb-x)),-4000,4000),'clip-path':P.clip},attrs),g);}
+function vline(g,P,x,attrs){return el('line',Object.assign({x1:P.X(x),y1:P.T,x2:P.X(x),y2:P.H-P.B,'clip-path':P.clip},attrs),g);}
+function dot(g,x,y,r,fill,stroke='#06142b'){return el('circle',{cx:x,cy:y,r,fill,stroke,'stroke-width':2},g);}
+function axesAuto(g,P){drawAxes(g,P,niceStep(P.x1-P.x0),niceStep(P.y1-P.y0),v=>mns(fmtN(v)),v=>mns(fmtN(v)));}
+function lineEq(m,x0,y0){const b=y0-m*x0;const ms=Math.abs(m-1)<1e-9?'':Math.abs(m+1)<1e-9?'−':nf(m,3);
+  return 'y = '+(Math.abs(m)<1e-9?nf(b,3):ms+'x'+(Math.abs(b)<1e-9?'':(b>0?' + ':' − ')+nf(Math.abs(b),3)));}
+function rangeOf(fn,a,b,n=300){let lo=Infinity,hi=-Infinity;for(let i=0;i<=n;i++){const v=fn(a+(b-a)*i/n);if(isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}}
+  if(!isFinite(lo)){lo=-1;hi=1;}lo=Math.min(lo,0);hi=Math.max(hi,0);const pad=(hi-lo||1)*0.1;return[lo-pad,hi+pad];}
+
+/* ================= V1: 割線逼近切線 ================= */
+(function(){
+  const svg=$('#v1'),out=$('#v1out');
+  const FN={
+    sq:{name:'f(x) = x²',f:x=>x*x,d:x=>2*x,X:[-1.5,4],Y:[-1.5,12],a:2,lo:-1.5},
+    cube:{name:'f(x) = x³',f:x=>x**3,d:x=>3*x*x,X:[-1.5,2.6],Y:[-3,14],a:1.5,lo:-1.5},
+    sqrt:{name:'f(x) = √x',f:x=>x>=0?Math.sqrt(x):NaN,d:x=>x>0?1/(2*Math.sqrt(x)):NaN,X:[-0.5,6.5],Y:[-0.6,3],a:2,lo:0},
+    inv:{name:'f(x) = 1/x',f:x=>x>0?1/x:NaN,d:x=>-1/(x*x),X:[0,5],Y:[-0.4,4.5],a:1,lo:0.15},
+    abs:{name:'f(x) = |x|',f:Math.abs,d:x=>x>0?1:x<0?-1:NaN,X:[-3,3],Y:[-1,3],a:0,lo:-3,L:-1,R:1},
+    cbrt:{name:'f(x) = ∛x',f:Math.cbrt,d:x=>x===0?Infinity:1/(3*Math.cbrt(x*x)),X:[-3,3],Y:[-1.8,1.8],a:0,lo:-3}
+  };
+  let F=FN.sq,a=F.a,sg=1,P=null,anim=0;
+  const hOf=()=>2*Math.pow(10,-3.3*$('#v1h').value/100);
+  const layer=el('g',{},svg),hs=el('g',{},svg),h=el('circle',{r:9,class:'handle'},hs);
+  function slope(hh){return (F.f(a+hh)-F.f(a))/hh;}
+  function draw(){
+    clearDefs(svg);layer.innerHTML='';P=frame(svg,F.X[0],F.X[1],F.Y[0],F.Y[1]);axesAuto(layer,P);
+    curve(layer,P,F.f,{stroke:'#36e0ff','stroke-width':3.5},400);
+    const hh=sg*hOf(),fa=F.f(a),fq=F.f(a+hh),m=slope(hh),d=F.d(a);
+    $('#v1hv').textContent=fmtN(hOf(),4);
+    if(isFinite(d)&&!isNaN(d))lineAt(layer,P,a,fa,d,{stroke:'#ff9f43','stroke-width':2.5});
+    else if(d===Infinity)vline(layer,P,a,{stroke:'#ff9f43','stroke-width':2.5});
+    else if(F.L!==undefined&&a===0){lineAt(layer,P,0,0,F.L,{stroke:'#ff9f43','stroke-width':1.5,'stroke-dasharray':'3 5',opacity:.7});lineAt(layer,P,0,0,F.R,{stroke:'#ff9f43','stroke-width':1.5,'stroke-dasharray':'3 5',opacity:.7});}
+    if(isFinite(fq)&&isFinite(m)){lineAt(layer,P,a,fa,m,{stroke:'#3ee08f','stroke-width':2.2,'stroke-dasharray':'7 4'});
+      el('line',{x1:P.X(a),y1:P.Y(fa),x2:P.X(a+hh),y2:P.Y(fa),stroke:'#ffd84d','stroke-width':1.5,'stroke-dasharray':'3 3','clip-path':P.clip},layer);
+      el('line',{x1:P.X(a+hh),y1:P.Y(fa),x2:P.X(a+hh),y2:P.Y(fq),stroke:'#ff7aa8','stroke-width':1.5,'stroke-dasharray':'3 3','clip-path':P.clip},layer);
+      dot(layer,P.X(a+hh),P.Y(fq),6,'#ff7aa8');txt(layer,P.X(a+hh)+(sg>0?14:-14),P.Y(fq)-12,'Q','lbl sm');}
+    h.setAttribute('cx',P.X(a));h.setAttribute('cy',P.Y(fa));h.setAttribute('fill','#ffd84d');
+    txt(layer,P.L+8,P.T+12,`P(${nf(a,2)}, ${nf(fa,3)})`,'lbl sm','start');
+    let dTxt;
+    if(isFinite(d))dTxt=`f′(${nf(a,2)}) = <b class="o">${nf(d,4)}</b>　切線 <span class="o">${lineEq(d,a,fa)}</span>`;
+    else if(d===Infinity)dTxt='<span class="r">斜率趨近 ∞：垂直切線 x = 0，不可微（但連續）</span>';
+    else if(F.L!==undefined)dTxt=`<span class="r">左邊斜率 ${mns(F.L)}、右邊斜率 ${F.R}，不相等 ⇒ f′(0) 不存在（尖角）；但 f 在 0 連續</span>`;
+    else dTxt='<span class="r">f′ 不存在</span>';
+    out.innerHTML=`<div class="big">${F.name}</div>
+      <div>h = ${nf(hh,4)}：割線斜率 [f(a + h) − f(a)]/h = <b class="g">${isFinite(m)?nf(m,4):'a + h 不在定義域內'}</b></div><div>${dTxt}</div>`;
+    const hv=[1,0.1,0.01,0.001];
+    $('#v1tbl').innerHTML=`<table class="itab"><tr><th>h</th>${hv.map(v=>`<th>${v}</th>`).join('')}${hv.map(v=>`<th>${mns(-v)}</th>`).join('')}</tr>
+      <tr><td>割線斜率</td>${hv.map(v=>`<td>${nf(slope(v),4)}</td>`).join('')}${hv.map(v=>`<td>${nf(slope(-v),4)}</td>`).join('')}</tr></table>`;
+  }
+  drag(svg,h,p=>{let nx=clamp(P.IX(p.x),Math.max(F.X[0],F.lo),F.X[1]-0.2);if(Math.abs(nx-Math.round(nx*4)/4)<0.06)nx=Math.round(nx*4)/4;a=nx;draw();});
+  segTabs($('#v1fn'),b=>{F=FN[b.dataset.fx];a=F.a;$('#v1h').value=20;draw();});
+  segTabs($('#v1sg'),b=>{sg=+b.dataset.sg;draw();});
+  $('#v1h').oninput=draw;
+  $('#v1play').onclick=()=>{cancelAnimationFrame(anim);const t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/3500);$('#v1h').value=k*100;draw();if(k<1)anim=requestAnimationFrame(st);};st();};
+  draw();
+})();
+
+/* ================= V2: 一邊走一邊畫出導函數 ================= */
+(function(){
+  const svg=$('#v2'),out=$('#v2out');
+  const sec2=x=>1/Math.cos(x)**2;
+  const FN={
+    sin:{name:'sin x',dn:'cos x',f:Math.sin,d:Math.cos,X:[-2*PI,2*PI],Y:[-1.6,1.6],DY:[-1.6,1.6],x0:0.5},
+    cos:{name:'cos x',dn:'−sin x',f:Math.cos,d:x=>-Math.sin(x),X:[-2*PI,2*PI],Y:[-1.6,1.6],DY:[-1.6,1.6],x0:0.5},
+    tan:{name:'tan x',dn:'sec²x',f:x=>Math.abs(Math.cos(x))<0.02?NaN:Math.tan(x),d:x=>Math.abs(Math.cos(x))<0.02?NaN:sec2(x),X:[-4.4,4.4],Y:[-4,4],DY:[-0.8,7],x0:0.6},
+    exp:{name:'eˣ',dn:'eˣ',f:Math.exp,d:Math.exp,X:[-3,2.2],Y:[-0.6,8],DY:[-0.6,8],x0:1},
+    ln:{name:'ln x',dn:'1/x',f:x=>x>0?Math.log(x):NaN,d:x=>x>0?1/x:NaN,X:[-0.3,6],Y:[-3,2.2],DY:[-0.4,4],x0:1,lo:0.12},
+    log5:{name:'log₅ x',dn:'1/(x ln 5)',f:x=>x>0?Math.log(x)/Math.log(5):NaN,d:x=>x>0?1/(x*Math.log(5)):NaN,X:[-0.3,6],Y:[-1.8,1.4],DY:[-0.3,2.5],x0:5,lo:0.12},
+    atan:{name:'tan⁻¹x',dn:'1/(1 + x²)',f:Math.atan,d:x=>1/(1+x*x),X:[-5,5],Y:[-1.9,1.9],DY:[-0.2,1.25],x0:1},
+    asin:{name:'sin⁻¹x',dn:'1/√(1 − x²)',f:x=>Math.abs(x)<=1?Math.asin(x):NaN,d:x=>Math.abs(x)<1?1/Math.sqrt(1-x*x):NaN,X:[-1.25,1.25],Y:[-1.9,1.9],DY:[-0.2,4.5],x0:0.5,lo:-0.995,hi:0.995}
+  };
+  let F=FN.sin,x=F.x0,trail=[],anim=0,PT=null;
+  const gTop=el('g',{},svg),gBot=el('g',{transform:'translate(0,200)'},svg),hs=el('g',{},svg),h=el('circle',{r:9,class:'handle'},hs);
+  const xs=()=>(F.X[1]-F.X[0])>8?PI/2:niceStep(F.X[1]-F.X[0]);
+  const xl=v=>{if(F===FN.sin||F===FN.cos){const k=Math.round(v/(PI/2));if(k===0)return '0';if(k%2===0){const n=k/2;return mns((n===1?'':n===-1?'-':n)+'π');}return mns((k===1?'':k===-1?'-':k)+'π/2');}return mns(fmtN(v));};
+  function draw(){
+    clearDefs(svg);gTop.innerHTML='';gBot.innerHTML='';
+    PT=frame(svg,F.X[0],F.X[1],F.Y[0],F.Y[1],{H:200,B:22});
+    drawAxes(gTop,PT,xs(),niceStep(F.Y[1]-F.Y[0]),xl,v=>mns(fmtN(v)));
+    curve(gTop,PT,F.f,{stroke:'#36e0ff','stroke-width':3.5},500);
+    txt(gTop,PT.W-PT.R-6,PT.T+12,'f(x) = '+F.name,'lbl sm','end');
+    const PB=frame(svg,F.X[0],F.X[1],F.DY[0],F.DY[1],{H:200,T:12,B:22});
+    drawAxes(gBot,PB,xs(),niceStep(F.DY[1]-F.DY[0]),xl,v=>mns(fmtN(v)));
+    txt(gBot,PB.W-PB.R-6,PB.T+12,$('#v2show').checked?"f′(x) = "+F.dn:"f′(x) = ？",'lbl sm','end');
+    if($('#v2show').checked)curve(gBot,PB,F.d,{stroke:'#ff9f43','stroke-width':2.5,'stroke-dasharray':'7 4'},500);
+    trail.forEach(([tx,ty])=>{if(isFinite(ty)&&ty>=F.DY[0]&&ty<=F.DY[1])el('circle',{cx:PB.X(tx),cy:PB.Y(ty),r:2.6,fill:'#ffd84d'},gBot);});
+    const y=F.f(x),m=F.d(x);
+    if(isFinite(m)&&isFinite(y)){lineAt(gTop,PT,x,y,m,{stroke:'#ff9f43','stroke-width':2.5});
+      el('line',{x1:PB.X(x),y1:PB.Y(0),x2:PB.X(x),y2:PB.Y(clamp(m,F.DY[0],F.DY[1])),stroke:'#ffd84d','stroke-width':2,'clip-path':PB.clip},gBot);
+      if(m>=F.DY[0]&&m<=F.DY[1])dot(gBot,PB.X(x),PB.Y(m),6,'#ffd84d');}
+    el('line',{x1:PT.X(x),y1:PT.Y(isFinite(y)?y:0),x2:PT.X(x),y2:200+PB.Y(isFinite(m)?clamp(m,F.DY[0],F.DY[1]):0),stroke:'rgba(255,216,77,.35)','stroke-width':1,'stroke-dasharray':'2 4'},gTop);
+    h.setAttribute('cx',PT.X(x));h.setAttribute('cy',PT.Y(isFinite(y)?y:0));
+    out.innerHTML=`<div class="big">f(x) = ${F.name}　⇒　f′(x) = <span class="o">${$('#v2show').checked?F.dn:'？（勾選顯示公式）'}</span></div>
+      <div>白點：x = <span class="y">${nf(x,3)}</span>，f(x) = ${nf(y,4)}，切線斜率 = <b class="y">${nf(m,4)}</b></div>
+      <div>切線：<span class="o">${isFinite(m)&&isFinite(y)?lineEq(m,x,y):'—'}</span></div>`;
+  }
+  function setX(nx){x=clamp(nx,F.lo??F.X[0],F.hi??F.X[1]);trail.push([x,F.d(x)]);draw();}
+  drag(svg,h,p=>setX(PT.IX(p.x)));
+  segTabs($('#v2fn'),b=>{cancelAnimationFrame(anim);F=FN[b.dataset.fx];x=F.x0;trail=[];draw();});
+  $('#v2show').onchange=draw;$('#v2clr').onclick=()=>{trail=[];draw();};
+  $('#v2play').onclick=()=>{cancelAnimationFrame(anim);trail=[];const a=F.lo??F.X[0],b=F.hi??F.X[1],t0=performance.now();
+    const st=()=>{const k=Math.min(1,(performance.now()-t0)/5000);setX(a+(b-a)*k);if(k<1)anim=requestAnimationFrame(st);};st();};
+  draw();
+})();
+
+/* ================= V3: 隱函數微分 ================= */
+(function(){
+  const svg=$('#v3'),out=$('#v3out'),st=$('#v3st');
+  const E=Math.E;
+  const C={
+    circ:{name:'x² + y² = 25',F:(x,y)=>x*x+y*y-25,Fx:(x,y)=>2*x,Fy:(x,y)=>2*y,B:[-6.5,6.5,-6,6],p:[3,4],
+      st:['2x + 2y·y′ = 0','2y·y′ = −2x','y′(2y) = −2x','y′ = −x/y']},
+    fol:{name:'x³ + y³ = 6xy',F:(x,y)=>x**3+y**3-6*x*y,Fx:(x,y)=>3*x*x-6*y,Fy:(x,y)=>3*y*y-6*x,B:[-4,5,-4,5],p:[3,3],
+      st:['3x² + 3y²·y′ = 6y + 6x·y′','3y²·y′ − 6x·y′ = 6y − 3x²','y′(3y² − 6x) = 6y − 3x²','y′ = (2y − x²)/(y² − 2x)']},
+    ell:{name:'x² + xy + y² = 7',F:(x,y)=>x*x+x*y+y*y-7,Fx:(x,y)=>2*x+y,Fy:(x,y)=>x+2*y,B:[-3.6,3.6,-3.6,3.6],p:[1,2],
+      st:['2x + (y + x·y′) + 2y·y′ = 0','x·y′ + 2y·y′ = −2x − y','y′(x + 2y) = −(2x + y)','y′ = −(2x + y)/(x + 2y)']},
+    exy:{name:'xy + eʸ = e',F:(x,y)=>x*y+Math.exp(y)-E,Fx:(x,y)=>y,Fy:(x,y)=>x+Math.exp(y),B:[-4,4,-2.5,2.5],p:[0,1],
+      st:['(y + x·y′) + eʸ·y′ = 0','x·y′ + eʸ·y′ = −y','y′(x + eʸ) = −y','y′ = −y/(x + eʸ)']},
+    heart:{name:'(x² + y² − 1)³ = x²y³',F:(x,y)=>(x*x+y*y-1)**3-x*x*y**3,Fx:(x,y)=>6*x*(x*x+y*y-1)**2-2*x*y**3,Fy:(x,y)=>6*y*(x*x+y*y-1)**2-3*x*x*y*y,B:[-1.6,1.6,-1.3,1.5],p:[1,1],
+      st:['3(x² + y² − 1)²(2x + 2y·y′) = 2xy³ + 3x²y²·y′','6y(x² + y² − 1)²·y′ − 3x²y²·y′ = 2xy³ − 6x(x² + y² − 1)²','y′[6y(x² + y² − 1)² − 3x²y²] = 2xy³ − 6x(x² + y² − 1)²','y′ = [2xy³ − 6x(x² + y² − 1)²] / [6y(x² + y² − 1)² − 3x²y²]']}
+  };
+  let K=C.circ,pt=[...K.p],P=null,segs=null;
+  const layer=el('g',{},svg),hs=el('g',{},svg),h=el('circle',{r:9,class:'handle'},hs);
+  function contour(){const[x0,x1,y0,y1]=[P.x0,P.x1,P.y0,P.y1],nx=160,ny=110,dx=(x1-x0)/nx,dy=(y1-y0)/ny;let d='';
+    const v=[];for(let j=0;j<=ny;j++){v.push([]);for(let i=0;i<=nx;i++)v[j].push(K.F(x0+i*dx,y0+j*dy));}
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=v[j][i],b=v[j][i+1],c=v[j+1][i+1],e=v[j+1][i];const pts=[];
+      const ed=(p,q,xa,ya,xb,yb)=>{if((p<0)!==(q<0)){const t=p/(p-q);pts.push([xa+(xb-xa)*t,ya+(yb-ya)*t]);}};
+      const X0=x0+i*dx,Y0=y0+j*dy;ed(a,b,X0,Y0,X0+dx,Y0);ed(b,c,X0+dx,Y0,X0+dx,Y0+dy);ed(c,e,X0+dx,Y0+dy,X0,Y0+dy);ed(e,a,X0,Y0+dy,X0,Y0);
+      for(let k=0;k+1<pts.length;k+=2)d+=`M${P.X(pts[k][0]).toFixed(1)},${P.Y(pts[k][1]).toFixed(1)}L${P.X(pts[k+1][0]).toFixed(1)},${P.Y(pts[k+1][1]).toFixed(1)}`;}
+    return d;}
+  function snap(x,y){for(let k=0;k<40;k++){const f=K.F(x,y),gx=K.Fx(x,y),gy=K.Fy(x,y),g2=gx*gx+gy*gy;if(g2<1e-12)break;x-=f*gx/g2;y-=f*gy/g2;if(Math.abs(f)<1e-12)break;}return[x,y];}
+  function draw(rebuild){
+    if(rebuild){clearDefs(svg);P=eqFrame(svg,...K.B);segs=null;}
+    layer.innerHTML='';axesAuto(layer,P);
+    if(!segs)segs=contour();el('path',{d:segs,stroke:'#36e0ff','stroke-width':3,fill:'none','stroke-linecap':'round','clip-path':P.clip},layer);
+    const[x,y]=pt,fx=K.Fx(x,y),fy=K.Fy(x,y);let tline;
+    if(Math.abs(fy)<1e-6*Math.max(1,Math.abs(fx))){vline(layer,P,x,{stroke:'#ff9f43','stroke-width':2.5});tline='<span class="r">分母為 0 ⇒ 垂直切線 x = '+nf(x,3)+'</span>';}
+    else{const m=-fx/fy;lineAt(layer,P,x,y,m,{stroke:'#ff9f43','stroke-width':2.5});tline=`y′ = <b class="o">${nf(m,4)}</b>${Math.abs(m)<1e-6?'（水平切線）':''}　切線 <span class="o">${lineEq(m,x,y)}</span>`;}
+    h.setAttribute('cx',P.X(x));h.setAttribute('cy',P.Y(y));
+    txt(layer,P.L+8,P.T+12,`(${nf(x,3)}, ${nf(y,3)})`,'lbl sm','start');
+    out.innerHTML=`<div class="big">${K.name}</div><div>點 (${nf(x,3)}, ${nf(y,3)})　${tline}</div>`;
+    st.hidden=!$('#v3steps').checked;
+    st.innerHTML=K.st.map((s,i)=>`<div><b class="${['y','c','p','o'][i]}">${'①②③④'[i]} ${['兩邊對 x 微分','dy/dx 的項移到左邊','提出 dy/dx','解出 dy/dx'][i]}</b>：${s}</div>`).join('');
+  }
+  drag(svg,h,p=>{pt=snap(P.IX(p.x),P.IY(p.y));draw(false);});
+  segTabs($('#v3fn'),b=>{K=C[b.dataset.fx];pt=[...K.p];draw(true);});
+  $('#v3home').onclick=()=>{pt=[...K.p];draw(false);};
+  $('#v3steps').onchange=()=>draw(false);
+  draw(true);
+})();
+
+/* ================= V4: 三種差商比一比 ================= */
+(function(){
+  const svg=$('#v4'),out=$('#v4out');
+  const FN={
+    cube:{name:'f(x) = x³',f:x=>x**3,d:x=>3*x*x,a:2,X:[0,3.6],Y:[-2,40]},
+    sin:{name:'f(x) = sin x',f:Math.sin,d:Math.cos,a:1,X:[-0.8,2.8],Y:[-0.4,1.3]},
+    exp:{name:'f(x) = eˣ',f:Math.exp,d:Math.exp,a:0,X:[-1.8,1.8],Y:[-0.4,5.5]}
+  };
+  const TB={
+    tab:{name:'例 6.4-1 數表',xs:[0,1,2,3,4,5],ys:[2.0,2.6,3.9,6.0,9.1,13.0],min:0,max:5,step:1,a:2,unit:'',xl:'x',yl:'f(x)'},
+    tank:{name:'例 6.4-2 水塔排水',xs:[0,3,5,8,12],ys:[100,85,78,70,64],min:0,max:12,step:0.5,a:4,unit:' 公升／分',xl:'t（分）',yl:'V（公升）'}
+  };
+  let mode='cube';
+  const layer=el('g',{},svg);
+  function drawF(){const F=FN[mode],a=F.a,h=+$('#v4h').value;$('#v4hv').textContent=h.toFixed(2);
+    clearDefs(svg);layer.innerHTML='';const P=frame(svg,F.X[0],F.X[1],F.Y[0],F.Y[1]);axesAuto(layer,P);
+    curve(layer,P,F.f,{stroke:'#36e0ff','stroke-width':3.5},300);
+    const fa=F.f(a),tr=F.d(a);lineAt(layer,P,a,fa,tr,{stroke:'#fff','stroke-width':2,'stroke-dasharray':'2 4'});
+    const est=[['fw','前差','#3ee08f',(F.f(a+h)-fa)/h,a,a+h],['bw','後差','#ff7aa8',(fa-F.f(a-h))/h,a-h,a],['sy','對稱差商','#ff9f43',(F.f(a+h)-F.f(a-h))/(2*h),a-h,a+h]];
+    est.forEach(([id,,c,m,p,q])=>{if(!$('#v4'+id).checked)return;lineAt(layer,P,p,F.f(p),m,{stroke:c,'stroke-width':2.2});dot(layer,P.X(p),P.Y(F.f(p)),5,c);dot(layer,P.X(q),P.Y(F.f(q)),5,c);});
+    dot(layer,P.X(a),P.Y(fa),7,'#ffd84d');txt(layer,P.X(a)-14,P.Y(fa)-14,'a','lbl sm');
+    out.innerHTML=`<div class="big">${F.name}，a = ${a}，h = ${h.toFixed(2)}　真值 f′(${a}) = <span class="y">${nf(tr,4)}</span></div>
+      <table class="itab"><tr><th>方法</th><th>公式</th><th>估計值</th><th>誤差</th></tr>${est.map(([,n,c,m])=>`<tr><td style="color:${c}">${n}</td><td>${n==='前差'?'[f(a + h) − f(a)]/h':n==='後差'?'[f(a) − f(a − h)]/h':'[f(a + h) − f(a − h)]/(2h)'}</td><td>${nf(m,4)}</td><td>${nf(Math.abs(m-tr),4)}</td></tr>`).join('')}</table>`;}
+  function drawT(){const T=TB[mode],a=+$('#v4a').value;$('#v4av').textContent=a;
+    clearDefs(svg);layer.innerHTML='';const[y0,y1]=mode==='tank'?[55,105]:[0,14];
+    const P=frame(svg,T.min-0.5,T.max+0.5,y0,y1,{L:40});drawAxes(layer,P,mode==='tank'?1:1,niceStep(y1-y0),v=>mns(fmtN(v)),v=>mns(fmtN(v)));
+    txt(layer,P.W-P.R-4,P.H-P.B-10,T.xl,'lbl sm','end');txt(layer,P.L+6,P.T+8,T.yl,'lbl sm','start');
+    el('polyline',{points:T.xs.map((x,i)=>`${P.X(x)},${P.Y(T.ys[i])}`).join(' '),fill:'none',stroke:'rgba(54,224,255,.35)','stroke-width':1.5,'stroke-dasharray':'4 4'},layer);
+    /* pick the two points */
+    const n=T.xs.length;let i=T.xs.indexOf(a),p,q,kind;
+    if(i>0&&i<n-1){p=i-1;q=i+1;kind='a 是資料點：用左右兩點（對稱）';}
+    else if(i===0){p=0;q=1;kind='在表的最左端，只能用右邊一點（前差）';}
+    else if(i===n-1){p=n-2;q=n-1;kind='在表的最右端，只能用左邊一點（後差）';}
+    else{q=T.xs.findIndex(x=>x>a);p=q-1;kind='a 夾在兩個資料點中間：用這兩點';}
+    const m=(T.ys[q]-T.ys[p])/(T.xs[q]-T.xs[p]);
+    lineAt(layer,P,T.xs[p],T.ys[p],m,{stroke:'#ff9f43','stroke-width':2.5});
+    T.xs.forEach((x,k)=>{const on=k===p||k===q;dot(layer,P.X(x),P.Y(T.ys[k]),on?7:5,on?'#ff9f43':'#36e0ff');txt(layer,P.X(x),P.Y(T.ys[k])-15,String(T.ys[k]),'lbl sm');});
+    vline(layer,P,a,{stroke:'#ffd84d','stroke-width':1.5,'stroke-dasharray':'4 4'});
+    out.innerHTML=`<div class="big">${T.name}：估計 ${mode==='tank'?'V′':'f′'}(${a})</div><div>${kind}</div>
+      <div>(${T.ys[q]} − ${T.ys[p]}) ÷ (${T.xs[q]} − ${T.xs[p]}) = <b class="o">${nf(m,3)}</b>${T.unit}${mode==='tank'&&m<0?'　（負號：水量正在減少）':''}</div>`;}
+  function draw(){const fm=!!FN[mode];$('#v4cF').hidden=!fm;$('#v4cT').hidden=fm;fm?drawF():drawT();}
+  segTabs($('#v4fn'),b=>{mode=b.dataset.fx;if(TB[mode]){const T=TB[mode],s=$('#v4a');s.min=T.min;s.max=T.max;s.step=T.step;s.value=T.a;}draw();});
+  ['#v4h','#v4a'].forEach(s=>$(s).oninput=draw);['#v4fw','#v4bw','#v4sy'].forEach(s=>$(s).onchange=draw);
+  draw();
+})();
+
+/* ================= V5: 反函數鏡射 ================= */
+(function(){
+  const svg=$('#v5'),out=$('#v5out');
+  const FN={
+    c1:{name:'f(x) = x³ + x + 1',f:x=>x**3+x+1,d:x=>3*x*x+1,A:[-1.25,1.45],a:1,pre:[[1,'a = 1（b = 3）'],[0,'a = 0（b = 1）'],[-1,'a = −1（b = −1）']]},
+    sl:{name:'f(x) = 2x + sin x',f:x=>2*x+Math.sin(x),d:x=>2+Math.cos(x),A:[-1.6,1.9],a:0,pre:[[0,'a = 0（b = 0）'],[PI/2,'a = π/2']]},
+    exp:{name:'f(x) = eˣ，f⁻¹(x) = ln x',f:Math.exp,d:Math.exp,A:[-2.6,1.6],a:0,pre:[[0,'a = 0（b = 1）'],[1,'a = 1（b = e）']]},
+    sq:{name:'f(x) = x²（x ≥ 0），f⁻¹(x) = √x',f:x=>x*x,d:x=>2*x,A:[0,2.15],a:1,pre:[[1,'a = 1（b = 1）'],[2,'a = 2（b = 4）'],[0,'a = 0']]},
+    cube:{name:'f(x) = x³，f⁻¹(x) = ∛x',f:x=>x**3,d:x=>3*x*x,A:[-1.55,1.55],a:0,pre:[[0,'a = 0（水平切線）'],[1,'a = 1']]}
+  };
+  let F=FN.c1,a=F.a,P=null;
+  const layer=el('g',{},svg),hs=el('g',{},svg),h=el('circle',{r:9,class:'handle',fill:'#ffd84d'},hs);
+  function bb(){let lo=Infinity,hi=-Infinity;for(let i=0;i<=200;i++){const t=F.A[0]+(F.A[1]-F.A[0])*i/200,v=F.f(t);lo=Math.min(lo,v,t);hi=Math.max(hi,v,t);}return[lo,hi];}
+  function draw(rebuild){
+    if(rebuild){clearDefs(svg);const[lo,hi]=bb();P=eqFrame(svg,lo-0.2,hi+0.2,lo-0.2,hi+0.2);}
+    layer.innerHTML='';axesAuto(layer,P);
+    el('line',{x1:P.X(P.x0),y1:P.Y(P.x0),x2:P.X(P.x1),y2:P.Y(P.x1),stroke:'#9fb6d9','stroke-width':1.5,'stroke-dasharray':'6 5','clip-path':P.clip},layer);
+    txt(layer,P.X(P.x1)-26,P.Y(P.x1)+16>P.T+10?P.Y(Math.min(P.x1,P.y1))+16:P.T+16,'y = x','lbl sm');
+    let d1='',d2='';for(let i=0;i<=300;i++){const t=F.A[0]+(F.A[1]-F.A[0])*i/300,v=F.f(t);d1+=(i?'L':'M')+P.X(t).toFixed(1)+','+P.Y(v).toFixed(1);d2+=(i?'L':'M')+P.X(v).toFixed(1)+','+P.Y(t).toFixed(1);}
+    el('path',{d:d1,stroke:'#36e0ff','stroke-width':3.5,fill:'none','clip-path':P.clip},layer);
+    el('path',{d:d2,stroke:'#ff7aa8','stroke-width':3.5,fill:'none','clip-path':P.clip},layer);
+    const b=F.f(a),m=F.d(a);
+    el('line',{x1:P.X(a),y1:P.Y(b),x2:P.X(b),y2:P.Y(a),stroke:'#ffd84d','stroke-width':1.2,'stroke-dasharray':'3 4'},layer);
+    lineAt(layer,P,a,b,m,{stroke:'#ffd84d','stroke-width':2.2});
+    if(Math.abs(m)<1e-9)vline(layer,P,b,{stroke:'#ff9f43','stroke-width':2.2});else lineAt(layer,P,b,a,1/m,{stroke:'#ff9f43','stroke-width':2.2});
+    dot(layer,P.X(b),P.Y(a),7,'#ff7aa8');
+    txt(layer,P.X(a)-16,P.Y(b)-16,'P','lbl sm');txt(layer,P.X(b)+16,P.Y(a)+16,'P′','lbl sm');
+    h.setAttribute('cx',P.X(a));h.setAttribute('cy',P.Y(b));
+    const inv=Math.abs(m)<1e-9?'<span class="r">1/0 不存在 ⇒ f⁻¹ 在 b 有垂直切線、不可微</span>':`<b class="o">${nf(1/m,4)}</b>`;
+    out.innerHTML=`<div class="big">${F.name}</div>
+      <div><span class="y">P(a, b) = (${nf(a,3)}, ${nf(b,3)})</span> 在 f 上　⇔　<span class="p">P′(b, a) = (${nf(b,3)}, ${nf(a,3)})</span> 在 f⁻¹ 上</div>
+      <div>f′(a) = <b class="y">${nf(m,4)}</b>　⇒　(f⁻¹)′(b) = 1/f′(a) = ${inv}${Math.abs(m)>1e-9?`　（兩斜率相乘 = ${nf(m*(1/m),3)}）`:''}</div>`;
+  }
+  drag(svg,h,p=>{let t=clamp(P.IX(p.x),F.A[0],F.A[1]);if(Math.abs(t-Math.round(t))<0.04)t=Math.round(t);a=t;draw(false);});
+  function pres(){$('#v5pre').innerHTML=F.pre.map(([v,l],i)=>`<button class="btn" data-pa="${i}">${l}</button>`).join(' ');
+    $$('#v5pre button').forEach(bt=>bt.onclick=()=>{a=F.pre[+bt.dataset.pa][0];draw(false);});}
+  segTabs($('#v5fn'),bt=>{F=FN[bt.dataset.fx];a=F.a;pres();draw(true);});
+  pres();draw(true);
+})();
+
+/* ================= V6: f、f′、f″ 三層對照 ================= */
+(function(){
+  const svg=$('#v6'),out=$('#v6out');
+  const FN={
+    mot:{lab:['s(t)','v(t) = s′(t)','a(t) = s″(t)'],v:'t',fs:['t³ − 6t² + 9t','3t² − 12t + 9','6t − 12'],X:[0,4.5],
+      f:[t=>t**3-6*t*t+9*t,t=>3*t*t-12*t+9,t=>6*t-12],x0:1},
+    poly:{lab:['f(x)','f′(x)','f″(x)'],v:'x',fs:['x⁴ − 3x³ + 2x − 7','4x³ − 9x² + 2','12x² − 18x'],X:[-1.2,2.8],
+      f:[x=>x**4-3*x**3+2*x-7,x=>4*x**3-9*x*x+2,x=>12*x*x-18*x],x0:1},
+    sqrt:{lab:['f(x)','f′(x)','f″(x)'],v:'x',fs:['√x','1/(2√x)','−1/(4x√x)'],X:[0,8],
+      f:[x=>Math.sqrt(x),x=>x>0?1/(2*Math.sqrt(x)):NaN,x=>x>0?-1/(4*x*Math.sqrt(x)):NaN],x0:4,Y:[[-0.3,3],[-0.1,1.2],[-1.2,0.1]]},
+    xcos:{lab:['f(x)','f′(x)','f″(x)'],v:'x',fs:['x cos x','cos x − x sin x','−2sin x − x cos x'],X:[-2*PI,2*PI],
+      f:[x=>x*Math.cos(x),x=>Math.cos(x)-x*Math.sin(x),x=>-2*Math.sin(x)-x*Math.cos(x)],x0:PI},
+    sin:{lab:['f(x)','f′(x)','f″(x)'],v:'x',fs:['sin x','cos x','−sin x'],X:[-2*PI,2*PI],
+      f:[Math.sin,Math.cos,x=>-Math.sin(x)],x0:PI/2},
+    e2:{lab:['f(x)','f′(x)','f″(x)'],v:'x',fs:['e^(2x)','2e^(2x)','4e^(2x)'],X:[-2,1],
+      f:[x=>Math.exp(2*x),x=>2*Math.exp(2*x),x=>4*Math.exp(2*x)],x0:0}
+  };
+  const COL=['#36e0ff','#3ee08f','#ff9f43'];
+  let F=FN.mot,anim=0;
+  const gs=[0,1,2].map(i=>el('g',{transform:`translate(0,${i*140})`},svg));
+  function xv(){const r=F.X[1]-F.X[0],x=F.X[0]+r*$('#v6x').value/1000,q=r>8?PI/4:0.05,s=Math.round(x/q)*q;return Math.abs(x-s)<r*0.0012?s:x;}
+  function draw(){clearDefs(svg);const x=xv();$('#v6xl').textContent=F.v;$('#v6xv').textContent=nf(x,3);
+    const vals=[];
+    gs.forEach((g,i)=>{g.innerHTML='';const fn=F.f[i];const[y0,y1]=F.Y?F.Y[i]:rangeOf(fn,F.X[0],F.X[1]);
+      const P=frame(svg,F.X[0],F.X[1],y0,y1,{H:140,T:8,B:20});
+      drawAxes(g,P,(F.X[1]-F.X[0])>8?PI:niceStep(F.X[1]-F.X[0]),niceStep((y1-y0)*2.5),v=>(F.X[1]-F.X[0])>8?mns((Math.round(v/PI)===0?'0':(Math.round(v/PI)===1?'':Math.round(v/PI)===-1?'-':Math.round(v/PI))+'π')):mns(fmtN(v)),v=>mns(fmtN(v)));
+      curve(g,P,fn,{stroke:COL[i],'stroke-width':3},400);
+      txt(g,P.W-P.R-6,P.T+12,F.lab[i]+' = '+F.fs[i],'lbl sm','end');
+      vline(g,P,x,{stroke:'#ffd84d','stroke-width':1.5,'stroke-dasharray':'4 4'});
+      const v=fn(x);vals.push(v);if(isFinite(v)&&v>=y0&&v<=y1)dot(g,P.X(x),P.Y(v),6,'#ffd84d');
+      if(i<2){const dv=F.f[i+1](x);if(isFinite(v)&&isFinite(dv))lineAt(g,P,x,v,dv,{stroke:'#ffd84d','stroke-width':1.6,opacity:.8});}});
+    let note='';
+    if(F===FN.mot){const[s,v,a]=vals;note=Math.abs(v)<0.02?`<span class="r">速度 ≈ 0（瞬間靜止），但加速度 = ${nf(a,3)} ≠ 0，正在轉向</span>`:v>0?(a>0?'往正方向、越來越快':'往正方向、越來越慢'):(a<0?'往負方向、越來越快':'往負方向、越來越慢');}
+    if(F===FN.sin)note='繼續微分：sin → cos → −sin → −cos → sin，每 4 次回到原樣。';
+    if(F===FN.e2)note='每微分一次多乘一個 2：第 n 階導數是 2ⁿe^(2x)。';
+    out.innerHTML=`<div>${F.v} = <span class="y">${nf(x,3)}</span>　${F.lab.map((l,i)=>`<span style="color:${COL[i]}">${l.split(' =')[0]} = ${nf(vals[i],4)}</span>`).join('　')}</div>${note?`<div>${note}</div>`:''}`;}
+  segTabs($('#v6fn'),b=>{cancelAnimationFrame(anim);F=FN[b.dataset.fx];$('#v6x').value=Math.round((F.x0-F.X[0])/(F.X[1]-F.X[0])*1000);draw();});
+  $('#v6x').oninput=draw;
+  $('#v6play').onclick=()=>{cancelAnimationFrame(anim);const t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/6000);$('#v6x').value=k*1000;draw();if(k<1)anim=requestAnimationFrame(st);};st();};
+  $('#v6x').value=Math.round((F.x0-F.X[0])/(F.X[1]-F.X[0])*1000);draw();
+})();
+
+/* ================= V7: 羅必達放大鏡 ================= */
+(function(){
+  const svg=$('#v7'),out=$('#v7out');
+  const M={
+    m1:{t:'lim x→1 (x³ − 1)/(x² − 1)',a:1,f:x=>x**3-1,g:x=>x*x-1,df:x=>3*x*x,dg:x=>2*x,L:1.5,ty:'0/0',ok:1,lh:'3x²/(2x) → 3/2',fs:'x³ − 1',gs:'x² − 1'},
+    m2:{t:'lim x→0 sin x / x',a:0,f:Math.sin,g:x=>x,df:Math.cos,dg:x=>1,L:1,ty:'0/0',ok:1,lh:'cos x / 1 → 1',fs:'sin x',gs:'x'},
+    m3:{t:'lim x→0 (1 − cos x)/x²',a:0,f:x=>1-Math.cos(x),g:x=>x*x,df:Math.sin,dg:x=>2*x,L:0.5,ty:'0/0',ok:1,lh:'sin x/(2x) 仍是 0/0 ⇒ 再用一次：cos x/2 → 1/2',fs:'1 − cos x',gs:'x²'},
+    m4:{t:'lim x→0 (eˣ − 1 − x)/x²',a:0,f:x=>Math.exp(x)-1-x,g:x=>x*x,df:x=>Math.exp(x)-1,dg:x=>2*x,L:0.5,ty:'0/0',ok:1,lh:'(eˣ − 1)/(2x) 仍是 0/0 ⇒ 再用一次：eˣ/2 → 1/2',fs:'eˣ − 1 − x',gs:'x²'},
+    m5:{t:'lim x→∞ ln x / x',inf:1,X:[1,60],f:Math.log,g:x=>x,df:x=>1/x,dg:x=>1,L:0,ty:'∞/∞',ok:1,lh:'(1/x)/1 → 0',fs:'ln x',gs:'x'},
+    m6:{t:'lim x→∞ x²/eˣ',inf:1,X:[0,16],f:x=>x*x,g:Math.exp,df:x=>2*x,dg:Math.exp,L:0,ty:'∞/∞',ok:1,lh:'2x/eˣ 仍是 ∞/∞ ⇒ 2/eˣ → 0',fs:'x²',gs:'eˣ'},
+    m7:{t:'lim x→0 (x + 1)/(x + 2)',a:0,f:x=>x+1,g:x=>x+2,df:x=>1,dg:x=>1,L:0.5,ty:'1/2',ok:0,lh:'硬用會得 1/1 = 1，錯！',fs:'x + 1',gs:'x + 2'},
+    m8:{t:'lim x→∞ (x + sin x)/x',inf:1,X:[1,40],f:x=>x+Math.sin(x),g:x=>x,df:x=>1+Math.cos(x),dg:x=>1,L:1,ty:'∞/∞',ok:2,lh:'(1 + cos x)/1 在 0 與 2 之間振盪，沒有極限 ⇒ 羅必達失效',fs:'x + sin x',gs:'x'}
+  };
+  let K=M.m1;
+  const gT=el('g',{},svg),gB=el('g',{transform:'translate(0,200)'},svg);
+  function win(){if(K.inf)return K.X;const w=1.5*Math.pow(10,-2*$('#v7z').value/100);return[K.a-w,K.a+w];}
+  function draw(){clearDefs(svg);gT.innerHTML='';gB.innerHTML='';const[x0,x1]=win();
+    $('#v7zl').hidden=!!K.inf;
+    const[ya,yb]=rangeOf(x=>{const v=K.f(x),u=K.g(x);return Math.abs(v)>Math.abs(u)?v:u;},x0,x1);
+    const PT=frame(svg,x0,x1,ya,yb,{H:200,B:22});axesAuto(gT,PT);
+    curve(gT,PT,K.f,{stroke:'#36e0ff','stroke-width':3},400);curve(gT,PT,K.g,{stroke:'#ff7aa8','stroke-width':3},400);
+    txt(gT,PT.L+8,PT.T+10,'f(x) = '+K.fs,'lbl sm','start').setAttribute('style','fill:#36e0ff');
+    txt(gT,PT.L+8,PT.T+30,'g(x) = '+K.gs,'lbl sm','start').setAttribute('style','fill:#ff7aa8');
+    const r=x=>{const v=K.g(x);return Math.abs(v)<1e-13?NaN:K.f(x)/v;},rl=x=>{const v=K.dg(x);return Math.abs(v)<1e-13?NaN:K.df(x)/v;};
+    let[za,zb]=[Math.min(K.L,...[0.1,0.5,0.9].map(t=>r(x0+(x1-x0)*t)).filter(isFinite)),Math.max(K.L,...[0.1,0.5,0.9].map(t=>r(x0+(x1-x0)*t)).filter(isFinite))];
+    if(K===M.m8){za=-0.2;zb=2.2;}if(K===M.m7){za=0;zb=1.4;}
+    const pad=Math.max(0.15,(zb-za)*0.4);const PB=frame(svg,x0,x1,za-pad,zb+pad,{H:200,T:12,B:22});axesAuto(gB,PB);
+    lineAt(gB,PB,x0,K.L,0,{stroke:'#fff','stroke-width':1,'stroke-dasharray':'2 4'});
+    curve(gB,PB,r,{stroke:'#ffd84d','stroke-width':3},400);
+    if($('#v7lh').checked)curve(gB,PB,rl,{stroke:'#ff9f43','stroke-width':2.5,'stroke-dasharray':'7 4'},400);
+    txt(gB,PB.L+8,PB.T+10,'f/g（黃）'+($('#v7lh').checked?'　f′/g′（橘）':''),'lbl sm','start');
+    const badge=K.ok===1?`<span class="g">代入得 ${K.ty} 型 ✔ 可以用羅必達</span>`:K.ok===0?`<span class="r">代入得 ${K.ty}，不是不定型 ✘ 不能用羅必達</span>`:`<span class="o">${K.ty} 型，但 f′/g′ 沒有極限 ⚠</span>`;
+    out.innerHTML=`<div class="big">${K.t} = <span class="y">${nf(K.L,3)}</span></div><div>${badge}</div><div>羅必達：${K.lh}</div>${K===M.m8?'<div>正確解法：(x + sin x)/x = 1 + (sin x)/x → 1 + 0 = 1</div>':''}`;
+    const xsS=K.inf?(K===M.m6?[5,10,20,30]:[10,100,1000,10000]):[0.1,0.01,0.001].map(d=>K.a+d);
+    $('#v7tbl').innerHTML=`<table class="itab"><tr><th>x</th>${xsS.map(v=>`<th>${nf(v,4)}</th>`).join('')}</tr><tr><td>f/g</td>${xsS.map(v=>`<td>${nf(r(v),5)}</td>`).join('')}</tr><tr><td>f′/g′</td>${xsS.map(v=>`<td>${nf(rl(v),5)}</td>`).join('')}</tr></table>`;}
+  segTabs($('#v7fn'),b=>{K=M[b.dataset.fx];$('#v7z').value=0;draw();});
+  $('#v7z').oninput=draw;$('#v7lh').onchange=draw;
+  draw();
+})();
+
+/* ================= Tools panel ================= */
+(function(){
+  const tools=$('#tools'),head=$('#toolsHead');
+  /* 收合／展開：收合時只剩左側圖示列，頁面內容自動讓位（body.tools-min） */
+  const MINKEY='lesson-tools-min';
+  function setMin(m){tools.classList.toggle('min',m);document.body.classList.toggle('tools-min',m);
+    const b=$('#toolsMin');b.textContent=m?'»':'«';b.title=m?'展開教學工具':'收合成工具列';
+    try{localStorage.setItem(MINKEY,m?'1':'0');}catch(e){}}
+  let saved=null;try{saved=localStorage.getItem(MINKEY);}catch(e){}
+  setMin(saved!==null?saved==='1':innerWidth<900);
+  $$('.tool-tabs button').forEach(b=>b.onclick=()=>{$$('.tool-tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.tool-pane').forEach(p=>p.classList.toggle('on',p.dataset.p===b.dataset.t));if(tools.classList.contains('min'))setMin(false);});
+  $('#toolsMin').onclick=e=>{e.stopPropagation();setMin(!tools.classList.contains('min'));};
+
+  /* big overlay */
+  const big=$('#bigShow');let bigMode=null;
+  big.onclick=()=>{big.classList.remove('on','alarm');bigMode=null;};
+  function showBig(text,sub,mode){$('#bigNum').textContent=text;$('#bigSub').textContent=sub;big.classList.add('on');bigMode=mode;}
+
+  /* audio */
+  let ac=null;function beep(times=3){if(!$('#tSound').checked)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    for(let i=0;i<times;i++){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=880;o.connect(g);g.connect(ac.destination);
+      const t0=ac.currentTime+i*0.45;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.4,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.35);o.start(t0);o.stop(t0+0.4);}}catch(e){}}
+
+  /* lottery */
+  let drawn=[],rolling=false;
+  function pool(){const a=+$('#lotFrom').value,b=+$('#lotTo').value,lo=Math.min(a,b),hi=Math.max(a,b);const arr=[];for(let i=lo;i<=hi;i++)if(!$('#lotNoRep').checked||!drawn.includes(i))arr.push(i);return arr;}
+  function hist(){$('#lotHist').innerHTML=drawn.map(n=>`<span>${n}</span>`).join('');$('#lotInfo').textContent=`已抽 ${drawn.length} 位，剩 ${pool().length} 位可抽`;}
+  $('#lotGo').onclick=()=>{if(rolling)return;const p=pool();if(!p.length){$('#lotNum').textContent='抽完';return;}
+    rolling=true;const num=$('#lotNum');const t0=performance.now();
+    const tick=()=>{num.textContent=p[Math.floor(Math.random()*p.length)];if(performance.now()-t0<1300){setTimeout(tick,60+(performance.now()-t0)/12);}
+      else{const pick=p[Math.floor(Math.random()*p.length)];num.textContent=pick;drawn.push(pick);hist();rolling=false;beep(1);
+        if($('#lotBig').checked)showBig(pick,'抽中座號 · 點任意處關閉','lot');}};
+    tick();};
+  $('#lotReset').onclick=()=>{drawn=[];$('#lotNum').textContent='?';hist();};
+  ['lotFrom','lotTo','lotNoRep'].forEach(id=>$('#'+id).onchange=hist);hist();
+
+  /* timer */
+  let total=180,remain=180000,endAt=0,running=false,iv=null;
+  const disp=$('#tDisp'),startBtn=$('#tStart');
+  const fmt=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+  function render(){disp.textContent=fmt(remain);if(bigMode==='timer')$('#bigNum').textContent=fmt(remain);}
+  function stop(){running=false;clearInterval(iv);startBtn.textContent=remain>0?'▶ 繼續':'▶ 開始';startBtn.classList.remove('stop');}
+  function set(sec){stop();total=Math.max(0,sec);remain=total*1000;disp.classList.remove('alarm');big.classList.remove('alarm');startBtn.textContent='▶ 開始';render();}
+  startBtn.onclick=()=>{if(running){remain=Math.max(0,endAt-Date.now());stop();render();return;}
+    if(remain<=0)remain=total*1000;if(remain<=0)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}
+    disp.classList.remove('alarm');big.classList.remove('alarm');
+    running=true;endAt=Date.now()+remain;startBtn.textContent='⏸ 暫停';startBtn.classList.add('stop');
+    iv=setInterval(()=>{remain=Math.max(0,endAt-Date.now());render();if(remain<=0){stop();disp.classList.add('alarm');if(bigMode==='timer'){big.classList.add('alarm');$('#bigSub').textContent='時間到！點任意處關閉';}beep(4);}},200);};
+  $('#tReset').onclick=()=>set(total);
+  $$('[data-s]').forEach(b=>b.onclick=()=>set(+b.dataset.s));
+  $$('[data-d]').forEach(b=>b.onclick=()=>{const cur=running?Math.max(0,endAt-Date.now()):remain;const nv=Math.max(0,cur+(+b.dataset.d)*1000);
+    if(running){endAt=Date.now()+nv;remain=nv;}else{remain=nv;total=Math.ceil(nv/1000);}disp.classList.remove('alarm');render();});
+  $('#tBig').onclick=()=>showBig(fmt(remain),running?'計時中 · 點任意處關閉':'點任意處關閉','timer');
+
+  /* pen */
+  const cv=$('#ink'),ctx=cv.getContext('2d');let strokes=[],cur=null,active=false,color='#ff5a5a',mode='pen';
+  const COLORS=['#ff5a5a','#ffd84d','#36e0ff','#3ee08f','#ffffff','#000000'];
+  $('#penColors').innerHTML=COLORS.map((c,i)=>`<button class="sw ${i?'':'on'}" style="background:${c}" data-c="${c}" aria-label="顏色"></button>`).join('');
+  $$('#penColors .sw').forEach(b=>b.onclick=()=>{color=b.dataset.c;$$('#penColors .sw').forEach(x=>x.classList.toggle('on',x===b));if(mode==='er')setMode('pen');});
+  function setMode(m){mode=m;$$('#penModes button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));}
+  $$('#penModes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+  function size(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);redraw();}
+  function redraw(){ctx.clearRect(0,0,innerWidth,innerHeight);const sx=scrollX,sy=scrollY;
+    for(const s of strokes){if(s.pts.length<1)continue;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.globalCompositeOperation=s.mode==='er'?'destination-out':'source-over';ctx.globalAlpha=s.mode==='hl'?0.35:1;
+      ctx.strokeStyle=s.color;ctx.lineWidth=s.mode==='hl'?s.size*3:(s.mode==='er'?s.size*4:s.size);
+      ctx.beginPath();ctx.moveTo(s.pts[0][0]-sx,s.pts[0][1]-sy);for(const p of s.pts)ctx.lineTo(p[0]-sx,p[1]-sy);if(s.pts.length===1)ctx.lineTo(s.pts[0][0]-sx+0.1,s.pts[0][1]-sy);ctx.stroke();ctx.restore();}}
+  let raf=0;const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;redraw();});};
+  addEventListener('resize',size);addEventListener('scroll',()=>{if(strokes.length)sched();},{passive:true});
+  cv.addEventListener('pointerdown',e=>{if(!active)return;cv.setPointerCapture(e.pointerId);cur={mode,color,size:+$('#penSize').value,pts:[[e.clientX+scrollX,e.clientY+scrollY]]};strokes.push(cur);sched();});
+  cv.addEventListener('pointermove',e=>{if(!cur)return;cur.pts.push([e.clientX+scrollX,e.clientY+scrollY]);sched();});
+  const end=()=>{cur=null;};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('wheel',e=>{scrollBy(0,e.deltaY);},{passive:true});
+  function setActive(on){active=on;cv.classList.toggle('active',on);document.body.classList.toggle('inking',on);
+    const b=$('#penToggle');b.textContent=on?'⏹ 結束畫筆':'✏️ 開始畫筆';b.classList.toggle('stop',on);}
+  $('#penToggle').onclick=()=>setActive(!active);
+  $('#penUndo').onclick=()=>{strokes.pop();redraw();};
+  $('#penClear').onclick=()=>{strokes=[];redraw();};
+  addEventListener('keydown',e=>{if(e.key==='Escape'){if(active)setActive(false);lb.classList.remove('on');big.classList.remove('on','alarm');bigMode=null;}
+    if((e.ctrlKey||e.metaKey)&&e.key==='z'&&active){strokes.pop();redraw();e.preventDefault();}});
+  size();
+})();
+
+/* ================= Superscript exponents =================
+   把文字裡的 a^(m/n)、2^√2、2^1.41 自動改成真正的上標（HTML 用 <sup>，SVG 用縮小上移的 tspan）。
+   互動圖形每次重畫的文字也會被 MutationObserver 自動轉換。 */
+(function(){
+  const RE=/\^(\((?:[^()]|\([^()]*\))*\)|[−-]?√?[0-9A-Za-z.]+)/g;
+  const SVGNS='http://www.w3.org/2000/svg';
+  function fix(t){
+    const s=t.nodeValue,p=t.parentNode;if(!s||s.indexOf('^')<0||!p)return;
+    if(p.closest&&p.closest('script,style,textarea,title'))return;
+    const svg=p instanceof SVGElement;const frag=document.createDocumentFragment();let last=0,m;RE.lastIndex=0;
+    const plain=x=>{if(!x)return;if(svg){const ts=document.createElementNS(SVGNS,'tspan');ts.textContent=x;frag.appendChild(ts);}else frag.appendChild(document.createTextNode(x));};
+    while((m=RE.exec(s))){
+      plain(s.slice(last,m.index));
+      let e=m[1];if(e[0]==='('&&e[e.length-1]===')')e=e.slice(1,-1);
+      if(svg){const ts=document.createElementNS(SVGNS,'tspan');ts.setAttribute('baseline-shift','super');ts.setAttribute('font-size','72%');ts.textContent=e;frag.appendChild(ts);}
+      else{const su=document.createElement('sup');su.className='ex';su.textContent=e;frag.appendChild(su);}
+      last=RE.lastIndex;}
+    if(!last)return;plain(s.slice(last));p.replaceChild(frag,t);
+  }
+  function scan(root){
+    if(root.nodeType===3){fix(root);return;}
+    if(root.nodeType!==1)return;
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.indexOf('^')>=0?1:3});
+    const list=[];while(w.nextNode())list.push(w.currentNode);list.forEach(fix);
+  }
+  scan(document.body);
+  new MutationObserver(ms=>ms.forEach(mu=>{if(mu.type==='characterData')fix(mu.target);else mu.addedNodes.forEach(scan);}))
+    .observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+
+/* nav highlight */
+(function(){const links=$$('nav.top a');const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id));});},{rootMargin:'-40% 0px -55% 0px'});
+  $$('.unit').forEach(s=>io.observe(s));})();
+</script>
+</body>
+</html>
